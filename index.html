@@ -95,7 +95,7 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),WA='91932435955',wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+const $=s=>document.querySelector(s),WA='919324355955',wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 function waUrls(t){const e=encodeURIComponent(t),ua=navigator.userAgent,and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),web=`https://wa.me/${WA}?text=${e}`;
 if(and)return{deep:`intent://send/?phone=${WA}&text=${e}#Intent;scheme=whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`,web};
 if(ios)return{deep:`whatsapp://send?phone=${WA}&text=${e}`,web};
