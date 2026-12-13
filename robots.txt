@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /gs-enterprises/admin/
+Disallow: /gs-enterprises/account/
+Disallow: /gs-enterprises/auth/
 
-# Replace YOUR-DOMAIN with your live GitHub Pages or custom domain address.
-Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://saurabhahir957.github.io/gs-enterprises/sitemap.xml
