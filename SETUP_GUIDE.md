@@ -1,87 +1,80 @@
-# SETUP_GUIDE.md
+# G S ENTERPRISES — Owner and deployment setup
 
-This guide covers the steps the owner or a developer must complete after receiving this package. Items marked **Required** should be done before the site goes live.
+The public website is hosted on GitHub Pages:
+https://saurabhahir957.github.io/gs-enterprises/
 
-## 1. Required: set the live address
+## 1. Current architecture
 
-The site uses the placeholder `YOUR-DOMAIN` in three places. Replace it with the real address, for example `https://yourname.github.io/gs-enterprises/` or your custom domain.
+- GitHub Pages hosts the static frontend.
+- Supabase is used for authentication and database-backed customer enquiries.
+- The repository contains signup, email verification, login, password recovery, customer account and admin interfaces.
+- The browser configuration in `js/supabase-config.js` contains only the public project URL and publishable key. Never add a service-role key, database password, SMTP password or other secret to frontend files or GitHub.
 
-1. `index.html`: the `<link rel="canonical">` and `<meta property="og:url">` tags (search for `YOUR-DOMAIN`).
-2. `robots.txt`: the `Sitemap:` line.
-3. `sitemap.xml`: every `<loc>` entry.
+The frontend and test suite do not prove that the live Supabase project is fully configured. Use `TEST_REPORT.md` and `SUPABASE_SETUP.md` for the exact live verification steps.
 
-A quick search and replace in any text editor is enough. Use the same address everywhere.
+## 2. Supabase owner actions
 
-## 2. Required: complete the legal pages
+In the Supabase dashboard, verify all of the following before relying on customer accounts:
 
-Open `privacy-policy.html`, `terms.html` and `cookie-policy.html`. Each has a yellow-brown "Draft for owner review" box at the top. Before publishing:
+1. The project URL matches `js/supabase-config.js`.
+2. Email/password sign-in and sign-up settings are configured as intended.
+3. Email confirmation is enabled if required by the business.
+4. The Site URL and allowed redirect URLs include the GitHub Pages project path, including the auth callback page used by this site.
+5. A production SMTP provider is configured and verification/reset emails are delivered reliably. Do not assume the default email service is production-ready.
+6. Every migration in `supabase/migrations/` has been reviewed and applied to the production database in the intended order.
+7. Row Level Security is enabled on all customer and enquiry tables, and the policies/functions are checked against the current schema.
+8. The first administrator is provisioned using the reviewed SQL instructions in `SUPABASE_SETUP.md`. Never make an account an administrator from browser-side code.
+9. Run the live RLS and account-flow checklist in `TEST_REPORT.md`.
 
-1. Replace every highlighted placeholder: `[DATE]`, `[EMAIL]`, `[REGISTERED ADDRESS]`, `[JURISDICTION CITY]`, `[ADVISER TO CONFIRM]`.
-2. Remove the draft box.
-3. Have a qualified legal adviser review them. The privacy policy should be checked against the Digital Personal Data Protection Act, 2023 (India), and the terms against the law that applies to the business.
-4. If analytics or advertising is added later, update the cookie policy first.
+Do not share passwords, service-role keys, recovery codes or SMTP credentials in chat or commit them to the repository.
 
-## 3. Required: confirm the business details
+## 3. Legal pages
 
-The site currently shows the phone number 9324355955 and the owner's name. WhatsApp links use country code 91 (`919324355955`). If the WhatsApp number differs from the phone number, edit the `WA` constant near the start of the script in `index.html`.
+The following pages are drafts and must remain visibly marked as drafts until the owner and a qualified Indian legal adviser review them:
 
-## 4. Optional: Google Analytics 4
+- `privacy-policy.html`
+- `terms.html`
+- `cookie-policy.html`
+- `disclaimer.html`
+- `refund-cancellation.html`
+- `delivery-installation.html`
 
-The site does not include analytics code, and no measurement ID was provided. To add it:
+Check that each policy accurately describes the actual production configuration, including Supabase data handling, email delivery, browser storage, third-party assets, enquiry retention and customer rights. Do not remove the draft notices or publish legal assurances until reviewed. Do not add the private business registration address to public pages.
 
-1. Create a GA4 property at analytics.google.com and copy the measurement ID (format `G-XXXXXXXXXX`).
-2. Add the standard gtag snippet in `<head>` of `index.html`, with your ID.
-3. Update `cookie-policy.html` to name Google Analytics as a non-essential cookie, and add a consent prompt if your legal adviser requires one.
+## 4. Google Search Console
 
-Do not add the ID until the cookie policy is updated.
+1. Add the GitHub Pages URL-prefix property: `https://saurabhahir957.github.io/gs-enterprises/`.
+2. Use the verification method Google provides.
+3. Submit `https://saurabhahir957.github.io/gs-enterprises/sitemap.xml`.
+4. Review indexing and page-experience reports after Google has crawled the site.
 
-## 5. Optional: Google Search Console
+The sitemap and canonical URLs currently use the plural repository path `gs-enterprises`. Keep that exact path consistent unless the GitHub Pages project URL is deliberately changed.
 
-1. Go to search.google.com/search-console and add the property (URL prefix method is simplest).
-2. Choose the HTML tag verification method and copy the `content` value it gives you.
-3. Add the `<meta name="google-site-verification" content="...">` tag inside `<head>` of `index.html`.
-4. Verify, then submit `sitemap.xml` under Sitemaps.
+## 5. Google Business Profile and reviews
 
-## 6. Optional: Google Business Profile (for reviews and maps)
+Use the actual verified Google Business Profile link for a review button. Do not invent a profile URL, star rating, review count or testimonial. Live Google review display would require a supported Google API integration and secure server-side handling of credentials. A normal link to the genuine profile is the simpler option.
 
-Google reviews and ratings shown on the site need either a live Google Business Profile or a Places API key. The owner should:
+## 6. Analytics and advertising
 
-1. Create or claim a Google Business Profile with the business address and hours. Reviews are collected there, not on this site.
-2. Share the profile link. A "Read our Google reviews" button can link to it without any API. This is the simplest and most reliable option and is not yet added.
+No analytics measurement ID has been supplied. Do not add Google Analytics, Meta Pixel or advertising trackers without updating the privacy/cookie disclosures and implementing any consent controls required after legal review.
 
-To show live review text or star ratings on the site, a developer must:
+## 7. Images and portfolio
 
-1. Create a Google Cloud project, enable the Places API and create an API key restricted to your domain.
-2. Build a small server-side function that calls the Places API and returns the data, so the key is never placed in `index.html`.
-3. Note that the Places API returns only a limited number of reviews per request. Show them as "latest reviews" with a link to the full list.
+Current gallery imagery includes concept renders. Replace these with real completed-project photographs only when supplied by the business and cleared for publication. Do not label concept imagery as completed customer work or add invented testimonials/certifications.
 
-## 7. Optional: Google Maps
+## 8. Pre-release checks
 
-To show a map, the business address is needed. Once supplied, a Maps embed iframe can be added to the Contact section. A Google Maps API key is not required for a basic embed link, but read Google's current terms before using one.
+- [ ] Confirm GitHub Pages deployment completed successfully.
+- [ ] Open the homepage and all URLs listed in `sitemap.xml`.
+- [ ] Test mobile navigation and forms on a real Android device.
+- [ ] Test WhatsApp hand-off to the business number.
+- [ ] Test signup, verification, login, logout and password reset with live Supabase.
+- [ ] Verify customers can access only their own account/enquiries.
+- [ ] Verify a normal customer cannot access admin data or actions.
+- [ ] Test the 3D configurator and the separate showroom; check fallback when WebGL/CDN is unavailable.
+- [ ] Check all legal pages remain marked as drafts until approved.
+- [ ] Recheck canonical URL, sitemap and robots rules after any domain/path change.
 
-## 8. Backend (required only for login, admin, enquiry storage, CAPTCHA)
+## 9. Known platform limitations
 
-GitHub Pages serves static files only. For login, password reset, email verification, customer profiles, an admin dashboard, stored enquiries and CAPTCHA verification, a backend is needed. The suggested free-tier option is Supabase.
-
-1. Create a Supabase project at supabase.com.
-2. Use Supabase Auth for signup, login, email verification and password reset. Configure the email templates with the business name.
-3. Create tables for profiles and enquiries, and turn on Row Level Security on each table before adding any data.
-4. Put any API key that is not public in a server-side function (Supabase Edge Function), never in the page.
-5. Add Cloudflare Turnstile (free CAPTCHA) to the contact form and verify the token in the Edge Function before storing the enquiry.
-6. Store all keys in the hosting environment, as listed in `ENVIRONMENT_VARIABLES.example`.
-
-No backend code is included in this package. Items 2–5, 10 and 21 have not been built.
-
-## 9. Images
-
-The 20 images in `images/` are concept renders, not completed work. Replace them with real photographs of finished projects where possible. Keep the same file names, or update the `IMG` map in `index.html`, which maps each name to its file. Compress photos to around 200 KB each, for example with squoosh.app, to keep the page fast.
-
-## 10. Owner checklist before going live
-
-- [ ] `YOUR-DOMAIN` replaced everywhere
-- [ ] Legal pages completed and reviewed
-- [ ] Draft boxes removed from the legal pages
-- [ ] WhatsApp number tested: tap WHATSAPP on a phone and confirm the message arrives
-- [ ] Contact form tested with a real enquiry
-- [ ] 3D configurator checked on a phone and a desktop
-- [ ] Search Console verified and sitemap submitted
+GitHub Pages does not provide server-side execution or configurable response security headers. Supabase handles backend data/authentication. Browser-side validation and hidden links are not security controls; enforce permissions and validation in the backend and database. A static frontend cannot safely hold private API keys.
