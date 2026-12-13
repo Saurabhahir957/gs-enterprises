@@ -55,6 +55,14 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 #fallback.o{display:flex}
 .bar{height:3px;background:var(--line);margin:18px auto;width:min(360px,80vw)}
 .bar i{display:block;height:100%;width:0;background:var(--wood);transition:width .3s}
+
+/* Saved apartment concept preview */
+#apartmentConcept{position:fixed;right:14px;top:64px;z-index:11;width:min(220px,42vw);padding:8px;background:#171719ef;border:1px solid #ffffff2a;box-shadow:0 12px 32px #0006;backdrop-filter:blur(10px)}
+#apartmentConcept img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee}
+#apartmentConcept strong{display:block;font:500 11px Oswald,Impact,sans-serif;letter-spacing:.1em;margin:7px 0 2px}
+#apartmentConcept a{display:inline-block;color:#e8c7a4;font:500 10px Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:none;text-decoration:underline}
+#apartmentConcept small{display:block;color:#b9b2a8;font:10px/1.35 Inter,system-ui,sans-serif;margin-top:4px}
+@media(max-width:560px){#apartmentConcept{top:auto;bottom:62px;right:10px;width:142px;padding:6px}#apartmentConcept strong{font-size:9px}#apartmentConcept small{font-size:9px}}
 </style>
 <link rel="canonical" href="https://saurabhahir957.github.io/gs-enterprises/tour.html">
 </head>
@@ -70,6 +78,12 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   </div>
 </div>
 
+<aside id="apartmentConcept" aria-label="New apartment interior concept">
+  <img src="images/gs-apartment-concept.png" alt="Isometric 3D concept showing a furnished living room, kitchen, dining area and bedroom">
+  <strong>NEW APARTMENT CONCEPT</strong>
+  <a href="https://blendstra.com/studio?workspace=wsp_edc28449176c71e844f8a1352a30bd61c26bc87a&project=84a88e5b-fcde-4e42-a3ec-650f719e6c19&version=version_d2092f6d250c995ffefb7576be829222d209ef920dd2538e9df8f4c27b71c543" target="_blank" rel="noopener">Open saved 3D model ↗</a>
+  <small>Concept preview. Blendstra sign-in or access may be required.</small>
+</aside>
 <div id="menu" role="menu"></div>
 <div id="hover"></div>
 <div id="hint">Click the screen to look around · WASD or arrow keys to walk · Click highlighted objects</div>
@@ -89,7 +103,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 <div id="loader">
   <div id="lbox">
     <div class="k">GS ENTERPRISES · VIRTUAL SHOWROOM</div>
-    <h1>Walk the <em>showroom</em></h1>
+    <h1>Explore the <em>showroom</em></h1>
     <div class="bar"><i id="bar"></i></div>
     <div id="status">Preparing the showroom…</div>
     <div id="qual">
