@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var canvas=document.getElementById('stage'),loading=document.getElementById('loading'),detail=document.getElementById('loadingDetail'),intro=document.getElementById('intro'),status=document.getElementById('assetStatus');
-if(!window.THREE||!THREE.GLTFLoader){loading.textContent='3D ENGINE COULD NOT LOAD. Please refresh when the connection is available.';return;}
+if(!window.THREE||!window.THREE.GLTFLoader){loading.textContent='3D ENGINE COULD NOT LOAD. Please refresh when the connection is available.';return;}
 var THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0xc9c5bc);scene.fog=new THREE.Fog(0xc9c5bc,28,58);
 var camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.08,90);camera.position.set(-4.6,1.62,2.4);camera.rotation.order='YXZ';
 var renderer;
@@ -87,9 +87,11 @@ function finishLoad(){
  if(loadedCount+failedCount>=totalAssets){loading.classList.add('done');setTimeout(function(){loading.remove();},650);if(failedCount)toast(failedCount+' model(s) could not load — check connection');}
 }
 function loadAsset(spec){
+ var settled=false,timeout=setTimeout(function(){if(settled)return;settled=true;failedCount++;finishLoad();},30000);
  loader.load(spec.url,function(gltf){
+  if(settled)return;settled=true;clearTimeout(timeout);
   var root=gltf.scene;root.scale.setScalar(spec.scale);root.rotation.y=spec.rot;root.position.set(spec.pos[0],spec.pos[1],spec.pos[2]);
-  root.updateMatrixWorld(true);var bounds=new THREE.Box3().setFromObject(root);root.position.y-=bounds.min.y;root.userData.asset=spec;root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.assetRoot=root; if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true;}}});
+  root.updateMatrixWorld(true);var bounds=new THREE.Box3().setFromObject(root);root.position.y-=bounds.min.y;root.userData.asset=spec;root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true;}}});
   scene.add(root);pickables.push(root);
   if(spec.id==='kitchen'){
    /* Reuse the same real cabinet model to build a coherent run and a compact island. */
@@ -98,7 +100,7 @@ function loadAsset(spec){
    var island=root.clone(true);island.position.set(4.15,0,-2.4);island.rotation.y=Math.PI;island.scale.setScalar(.52);island.position.y-=new THREE.Box3().setFromObject(island).min.y;island.userData.asset=spec;scene.add(island);pickables.push(island);
   }
   finishLoad();
- },undefined,function(){failedCount++;finishLoad();});
+ },undefined,function(){if(settled)return;settled=true;clearTimeout(timeout);failedCount++;finishLoad();});
 }
 assetSpecs.forEach(loadAsset);
 /* Thin architectural TV screen, mounted above the actual media console. */
