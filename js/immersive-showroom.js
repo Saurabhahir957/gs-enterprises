@@ -3,7 +3,7 @@
 var canvas=document.getElementById('stage'),loading=document.getElementById('loading'),intro=document.getElementById('intro');
 if(!window.THREE){loading.textContent='3D IS NOT AVAILABLE ON THIS DEVICE';return;}
 var THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0xaaa99e);scene.fog=new THREE.Fog(0xaaa99e,24,58);
-var camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);camera.position.set(-5,1.65,7);camera.rotation.order='YXZ';
+var camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);camera.position.set(-5,1.65,2.8);camera.rotation.order='YXZ';
 var renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false,powerPreference:'low-power'});}catch(e){loading.textContent='3D GRAPHICS COULD NOT START';return;}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -16,6 +16,15 @@ var plaster=mat(0xe7e0d3),darkWall=mat(0x77756a),oak=mat(0x98704c),oakLight=mat(
 function box(name,x,y,z,w,h,d,material,opts){var g=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(g,material);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;if(opts&&opts.hot){m.userData.hot=opts.hot;hotspots.push(m);}scene.add(m);return m;}
 function cyl(name,x,y,z,r1,r2,h,material,segments){var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments||24),material);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 function group(){var g=new THREE.Group();scene.add(g);return g;}
+function grainTexture(base,lines,repeatX,repeatY){
+ var c=document.createElement('canvas');c.width=512;c.height=512;var x=c.getContext('2d');
+ x.fillStyle=base;x.fillRect(0,0,512,512);
+ for(var i=0;i<lines;i++){var y=Math.random()*512;x.strokeStyle=i%3===0?'rgba(55,35,20,.12)':'rgba(255,245,225,.10)';x.lineWidth=Math.random()*2+.35;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(150,y+(Math.random()-0.5)*22,350,y+(Math.random()-0.5)*22,512,y+(Math.random()-0.5)*18);x.stroke();}
+ var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX||2,repeatY||2);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;return t;
+}
+var woodMap=grainTexture('#a77e57',150,3,2),oakMap=grainTexture('#98704c',110,1,1);
+oak.map=oakMap;oak.color.set(0xffffff);oakLight.map=woodMap;oakLight.color.set(0xffffff);
+var floorMap=grainTexture('#b28d68',210,8,5);floorMap.repeat.set(9,6);
 var hotspots=[],editable={};
 function hot(mesh,id,title,desc,colors){mesh.userData.hot=id;hotspots.push(mesh);editable[id]={title:title,desc:desc,colors:colors,meshes:[mesh]};return mesh;}
 function addHotMesh(mesh,id){mesh.userData.hot=id;hotspots.push(mesh);editable[id].meshes.push(mesh);return mesh;}
