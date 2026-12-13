@@ -91,7 +91,7 @@ function loadAsset(spec){
  loader.load(spec.url,function(gltf){
   if(settled)return;settled=true;clearTimeout(timeout);
   var root=gltf.scene;root.scale.setScalar(spec.scale);root.rotation.y=spec.rot;root.position.set(spec.pos[0],spec.pos[1],spec.pos[2]);
-  root.updateMatrixWorld(true);var bounds=new THREE.Box3().setFromObject(root);root.position.y-=bounds.min.y;root.userData.asset=spec;root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.assetRoot=root; if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true;}}});
+  root.updateMatrixWorld(true);var bounds=new THREE.Box3().setFromObject(root);root.position.y-=bounds.min.y;root.userData.asset=spec;root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true;}}});
   scene.add(root);pickables.push(root);
   if(spec.id==='kitchen'){
    /* Reuse the same real cabinet model to build a coherent run and a compact island. */
