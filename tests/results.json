@@ -1,0 +1,127 @@
+[
+ [
+  "index.html loads with title",
+  true,
+  "G S ENTERPRISES \u2014 Crafting Spaces. Creating Experiences."
+ ],
+ [
+  "index.html has no JavaScript errors",
+  true,
+  ""
+ ],
+ [
+  "404.html loads with title",
+  true,
+  "Page not found \u2014 G S ENTERPRISES"
+ ],
+ [
+  "404.html has no JavaScript errors",
+  true,
+  ""
+ ],
+ [
+  "privacy-policy.html loads with title",
+  true,
+  "Privacy Policy \u2014 G S ENTERPRISES"
+ ],
+ [
+  "privacy-policy.html has no JavaScript errors",
+  true,
+  ""
+ ],
+ [
+  "terms.html loads with title",
+  true,
+  "Terms & Conditions \u2014 G S ENTERPRISES"
+ ],
+ [
+  "terms.html has no JavaScript errors",
+  true,
+  ""
+ ],
+ [
+  "cookie-policy.html loads with title",
+  true,
+  "Cookie Policy \u2014 G S ENTERPRISES"
+ ],
+ [
+  "cookie-policy.html has no JavaScript errors",
+  true,
+  ""
+ ],
+ [
+  "nav anchors all resolve",
+  true,
+  "checked 7 anchors, missing=[]"
+ ],
+ [
+  "nav page links resolve",
+  true,
+  "page links=['services/', 'auth/login.html'] missing=[]"
+ ],
+ [
+  "footer links point to existing files",
+  true,
+  "links=['tour.html', 'privacy-policy.html', 'terms.html', 'cookie-policy.html', 'sitemap.xml'] missing=[]"
+ ],
+ [
+  "3D fallback message shown when three.js unavailable",
+  true,
+  ""
+ ],
+ [
+  "all images load",
+  true,
+  "29 images, broken=[]"
+ ],
+ [
+  "WhatsApp link uses 919324355955",
+  true,
+  "https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20lik"
+ ],
+ [
+  "contact form rejects short name",
+  true,
+  "Please enter your name."
+ ],
+ [
+  "contact form rejects bad phone",
+  true,
+  "Please enter a valid 10-digit phone number."
+ ],
+ [
+  "contact form rejects short requirement",
+  true,
+  "Please describe your requirement in at least 10 characters."
+ ],
+ [
+  "compare limit shows message on 4th design",
+  true,
+  "['You can compare up to 3 designs at a time.']"
+ ],
+ [
+  "mobile menu sets aria-expanded=true when opened",
+  true,
+  "true"
+ ],
+ [
+  "mobile menu sets aria-expanded=false when closed",
+  true,
+  ""
+ ],
+ [
+  "no horizontal overflow at 390px width",
+  true,
+  "overflow=0px"
+ ],
+ [
+  "sitemap.xml is well-formed XML",
+  true,
+  ""
+ ],
+ [
+  "robots.txt references sitemap",
+  true,
+  ""
+ ]
+]

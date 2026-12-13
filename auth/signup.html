@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Create account | G S Enterprises</title>
+<link rel="stylesheet" href="../css/auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/gs-auth.js"></script>
+</head>
+<body>
+<a class="skip" href="#f">Skip to form</a>
+<header class="top">
+  <a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</a>
+  <nav aria-label="Account"><a href="login.html">Log in</a></nav>
+</header>
+<main class="wrap">
+  <div class="card">
+    <p class="eyebrow">New customer</p>
+    <h1>Create your account</h1>
+    <p class="lead">Track your enquiries and keep your project details in one place. We will send a link to verify your email.</p>
+
+    <p id="unavailable" class="msg err" role="alert" hidden>Sign-up is temporarily unavailable. Please contact us on WhatsApp at 9324355955.</p>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+    <form id="f" novalidate>
+      <label>Full name
+        <input id="name" name="name" autocomplete="name" required maxlength="120" placeholder="Your full name">
+        <span class="fe" id="e-name" role="alert"></span>
+      </label>
+      <label>Email
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        <span class="fe" id="e-email" role="alert"></span>
+      </label>
+      <label>Phone <span class="hint">(optional)</span>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number">
+        <span class="fe" id="e-phone" role="alert"></span>
+      </label>
+      <label>Password <span class="hint">(at least 8 characters)</span>
+        <span class="pw">
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+          <button type="button" id="toggle" aria-controls="password" aria-pressed="false">Show</button>
+        </span>
+        <span class="fe" id="e-password" role="alert"></span>
+      </label>
+      <label>Confirm password
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="128">
+        <span class="fe" id="e-confirm" role="alert"></span>
+      </label>
+      <button class="btn" id="submit" type="submit"><span class="spinner" aria-hidden="true"></span><span>Create account</span></button>
+    </form>
+
+    <div class="links">
+      <a href="login.html">Already have an account? Log in</a>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var A = window.GSAuth;
+  var msg = document.getElementById('msg');
+  var form = document.getElementById('f');
+  var btn = document.getElementById('submit');
+
+  function say(text, kind) { msg.textContent = text; msg.className = 'msg show ' + kind; }
+  function fieldError(id, text) { document.getElementById('e-' + id).textContent = text || ''; }
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  if (!A.configured() || !A.sdkLoaded()) {
+    document.getElementById('unavailable').hidden = false;
+    btn.disabled = true;
+    return;
+  }
+
+  document.getElementById('toggle').addEventListener('click', function () {
+    var pw = document.getElementById('password');
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    this.textContent = show ? 'Hide' : 'Show';
+    this.setAttribute('aria-pressed', String(show));
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    ['name', 'email', 'phone', 'password', 'confirm'].forEach(function (f) { fieldError(f, ''); });
+    var name = val('name'), email = val('email'), phone = val('phone');
+    var password = document.getElementById('password').value;
+    var confirm = document.getElementById('confirm').value;
+    var ok = true;
+
+    if (name.length < 2 || name.length > 120) { fieldError('name', 'Please enter your full name (2 to 120 characters).'); ok = false; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) { fieldError('email', 'Please enter a valid email address.'); ok = false; }
+    if (phone && !/^[0-9+()\s-]{7,20}$/.test(phone)) { fieldError('phone', 'Please enter a valid phone number.'); ok = false; }
+    if (password.length < 8) { fieldError('password', 'Your password must be at least 8 characters.'); ok = false; }
+    if (password !== confirm) { fieldError('confirm', 'The two passwords do not match.'); ok = false; }
+    if (!ok) return;
+
+    btn.disabled = true; btn.classList.add('busy');
+    say('Creating your account...', 'info');
+    var redirect = new URL('login.html', window.location.href).href;
+    var res = await A.getClient().auth.signUp({
+      email: email,
+      password: password,
+      options: { emailRedirectTo: redirect, data: { full_name: name, phone: phone } }
+    });
+
+    if (res.error) {
+      say(A.friendly(res.error), 'err');
+      btn.disabled = false; btn.classList.remove('busy');
+      return;
+    }
+
+    if (res.data && res.data.session) {
+      // Only happens when "Confirm email" is switched off in Supabase.
+      A.touch();
+      window.location.replace(A.pageUrl('account/index.html'));
+      return;
+    }
+    // Same message for new and already-registered addresses, so this form cannot be used to discover accounts.
+    say('Check your inbox: if ' + email + ' is new to us, a verification link is on its way. Open it in this same browser. Already registered? Log in or use Forgot password.', 'ok');
+    form.reset();
+    btn.disabled = false; btn.classList.remove('busy');
+  });
+})();
+</script>
+</body>
+</html>

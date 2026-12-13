@@ -1,0 +1,444 @@
+/* GS Enterprises 3D showroom: procedural scene (no external models or HDR files).
+ * Stylised, not photorealistic: built from simple shapes with canvas-generated textures.
+ * buildShowroom(THREE, opts) -> { scene, obstacles, hotspots, markers, room, spawn, intro, keyLight }
+ * Business text is taken from the existing 2D site (index.html). Nothing is invented.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.GSShowroom = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var ROOM = { minX: -10, maxX: 10, minZ: -12, maxZ: 6 };
+  var WALL_H = 4.2;
+  var DOOR_HALF = 1.5, DOOR_H = 2.7;
+
+  // Same wording as the service cards on index.html.
+  var SERVICES = [
+    { id: 'living', name: 'Luxury living rooms', text: 'Feature walls, fluted panels and layered lighting.', wall: 'west', z: -1 },
+    { id: 'bedroom', name: 'Modern bedrooms', text: 'Upholstered headboards, concealed storage, warm light.', wall: 'west', z: -5.5 },
+    { id: 'tv', name: 'TV units', text: 'Wall panels with integrated cable management.', wall: 'west', z: -9.5 },
+    { id: 'kitchen', name: 'Modular kitchens', text: 'Precision-built carcasses, soft-close hardware.', wall: 'east', z: -1 },
+    { id: 'wardrobe', name: 'Designer wardrobes', text: 'Floor-to-ceiling, fitted to your room and routine.', wall: 'east', z: -5.5 },
+    { id: 'office', name: 'Office interiors', text: 'Workstations, cabinets and reception counters.', wall: 'east', z: -9.5 },
+    { id: 'dining', name: 'Dining spaces', text: 'Solid-wood tables, crockery units and bar corners.', free: true, x: -3, z: -7 }
+  ];
+
+  // ---- Procedural textures (canvas) ----
+  function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+
+  function canvasTex(THREE, w, h, draw, repeat) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    draw(g, w, h);
+    var t = new THREE.CanvasTexture(c);
+    if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+    t.needsUpdate = true;
+    return t;
+  }
+
+  function labelTexture(THREE, title, sub, bg, fg) {
+    return canvasTex(THREE, 512, 192, function (g, w, h) {
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(241,236,226,0.35)'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '600 46px Oswald, Impact, sans-serif'; g.fillText(title, w / 2, sub ? h * 0.42 : h / 2);
+      if (sub) { g.font = '400 24px Inter, Arial, sans-serif'; g.fillText(sub, w / 2, h * 0.72); }
+    });
+  }
+
+  function plasterTex(THREE) {
+    return canvasTex(THREE, 256, 256, function (g, w, h) {
+      g.fillStyle = '#d8d0c0'; g.fillRect(0, 0, w, h);
+      var r = rng(7);
+      for (var i = 0; i < 7000; i++) {
+        g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,' + (r() * 0.07) + ')' : 'rgba(60,40,20,' + (r() * 0.05) + ')';
+        g.fillRect(r() * w, r() * h, 2, 2);
+      }
+    }, [3, 2]);
+  }
+
+  function woodTex(THREE) {
+    return canvasTex(THREE, 512, 512, function (g, w, h) {
+      var cols = ['#7a5536', '#8b6240', '#6e4a2e', '#855c3b'], r = rng(3);
+      for (var y = 0; y < h; y += 64) {
+        g.fillStyle = cols[Math.floor(r() * cols.length)];
+        g.fillRect(0, y, w, 64);
+        for (var k = 0; k < 14; k++) {       // grain lines
+          g.strokeStyle = 'rgba(30,15,5,' + (0.05 + r() * 0.08) + ')';
+          g.lineWidth = 1 + r();
+          g.beginPath(); g.moveTo(0, y + r() * 64);
+          g.bezierCurveTo(w * 0.3, y + r() * 64, w * 0.6, y + r() * 64, w, y + r() * 64); g.stroke();
+        }
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, y + 62, w, 2);
+      }
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(256, 0, 2, h);
+    }, [5, 4]);
+  }
+
+  function marbleTex(THREE) {
+    return canvasTex(THREE, 512, 512, function (g, w, h) {
+      g.fillStyle = '#ece8e0'; g.fillRect(0, 0, w, h);
+      var r = rng(11);
+      for (var v = 0; v < 14; v++) {
+        g.strokeStyle = 'rgba(120,115,108,' + (0.15 + r() * 0.25) + ')';
+        g.lineWidth = 1 + r() * 3;
+        g.beginPath(); g.moveTo(r() * w, 0);
+        g.bezierCurveTo(r() * w, h * 0.3, r() * w, h * 0.7, r() * w, h); g.stroke();
+      }
+    });
+  }
+
+  function fabricTex(THREE, base) {
+    return canvasTex(THREE, 256, 256, function (g, w, h) {
+      g.fillStyle = base; g.fillRect(0, 0, w, h);
+      for (var y = 0; y < h; y += 2) {
+        g.fillStyle = 'rgba(0,0,0,' + (y % 4 === 0 ? 0.05 : 0.0) + ')';
+        g.fillRect(0, y, w, 1);
+      }
+      var r = rng(5);
+      for (var i = 0; i < 2500; i++) { g.fillStyle = 'rgba(255,255,255,' + (r() * 0.06) + ')'; g.fillRect(r() * w, r() * h, 1, 1); }
+    }, [2, 2]);
+  }
+
+  function build(THREE, opts) {
+    opts = opts || {};
+    var shadows = opts.shadows !== false;
+    var shadowSize = opts.shadowSize || 1024;
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xc9d1d8);
+    scene.fog = new THREE.Fog(0xc9d1d8, 30, 70);
+
+    var obstacles = [], hotspots = [];
+    var world = new THREE.Group();
+    scene.add(world);
+
+    var woodT = woodTex(THREE), marbleT = marbleTex(THREE), plasterT = plasterTex(THREE);
+    var mats = {
+      plaster: new THREE.MeshStandardMaterial({ map: plasterT, roughness: 0.95 }),
+      ceiling: new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.95 }),
+      floor: new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.5 }),
+      walnut: new THREE.MeshPhysicalMaterial({ color: 0x5a3d2b, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
+      oak: new THREE.MeshPhysicalMaterial({ color: 0xb88a5a, roughness: 0.5, clearcoat: 0.2 }),
+      lacquer: new THREE.MeshPhysicalMaterial({ color: 0xf2eee6, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
+      ivory: new THREE.MeshStandardMaterial({ color: 0xe9e2d3, roughness: 0.9 }),
+      fabric: new THREE.MeshStandardMaterial({ map: fabricTex(THREE, '#8f877b'), roughness: 1 }),
+      fabricLight: new THREE.MeshStandardMaterial({ map: fabricTex(THREE, '#e4dccb'), roughness: 1 }),
+      charcoal: new THREE.MeshPhysicalMaterial({ color: 0x2c2c32, roughness: 0.35, clearcoat: 0.4 }),
+      marble: new THREE.MeshPhysicalMaterial({ map: marbleT, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.1 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0xc9c6bf, roughness: 0.25, metalness: 1 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0xbfd6e6, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
+      tv: new THREE.MeshPhysicalMaterial({ color: 0x0b0b0d, roughness: 0.12, clearcoat: 1 }),
+      led: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b8, emissiveIntensity: 1.1 }),
+      spot: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 1.4 }),
+      green: new THREE.MeshStandardMaterial({ color: 0x1f6f3f, roughness: 0.6 }),
+      exterior: new THREE.MeshStandardMaterial({ color: 0x4a4a44, roughness: 1 })
+    };
+    mats.floor.map.repeat.set(4, 3.5);
+    var contactMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false });
+    var contactGeo = new THREE.PlaneGeometry(1, 1);
+    var spotGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14);
+    var knobGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8);
+
+    function add(mesh, parent, hot) {
+      mesh.castShadow = shadows; mesh.receiveShadow = true;
+      if (hot) { mesh.userData.hotspot = hot; hotspots.push(mesh); }
+      (parent || world).add(mesh);
+      return mesh;
+    }
+    function box(w, h, d, x, y, z, mat, parent, hot) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      return add(m, parent, hot);
+    }
+    function cyl(r, h, x, y, z, mat, parent, hot) {
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), mat);
+      m.position.set(x, y, z);
+      return add(m, parent, hot);
+    }
+    function contact(w, d, x, z, parent) {               // soft contact shadow under furniture
+      var m = new THREE.Mesh(contactGeo, contactMat);
+      m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1);
+      m.position.set(x, 0.006, z); m.renderOrder = 1;
+      (parent || world).add(m);
+    }
+    function obstacleFromBox(mesh) {
+      var b = new THREE.Box3().setFromObject(mesh);
+      obstacles.push({ minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+    }
+
+    // ---- Exterior ----
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mats.exterior);
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true;
+    world.add(ground);
+
+    // ---- Floor and ceiling ----
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 18), mats.floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -3); floor.receiveShadow = true;
+    world.add(floor);
+    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(20, 18), mats.ceiling);
+    ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, WALL_H, -3);
+    world.add(ceiling);
+    // Recessed ceiling spotlights (emissive discs, shared geometry)
+    [-8, -4, 0, 4, 8].forEach(function (x) {
+      [-10, -6, -2, 2].forEach(function (z) {
+        var s = new THREE.Mesh(spotGeo, mats.spot);
+        s.position.set(x, WALL_H - 0.012, z); world.add(s);
+      });
+    });
+    // Perimeter LED cove strips (false ceiling edge)
+    var cove = 0.5;
+    box(20 - cove * 2, 0.04, 0.12, 0, WALL_H - 0.2, -11.7 + 0.0, mats.led);
+    box(20 - cove * 2, 0.04, 0.12, 0, WALL_H - 0.2, 5.7, mats.led);
+    box(0.12, 0.04, 18 - cove * 2, -9.7, WALL_H - 0.2, -3, mats.led);
+    box(0.12, 0.04, 18 - cove * 2, 9.7, WALL_H - 0.2, -3, mats.led);
+
+    // ---- Walls (thickness 0.3) ----
+    var T = 0.3, midY = WALL_H / 2;
+    box(20.6, WALL_H, T, 0, midY, -12.15, mats.plaster);
+    box(T, WALL_H, 18.3, -10.15, midY, -2.85, mats.plaster);
+    box(T, WALL_H, 18.3, 10.15, midY, -2.85, mats.plaster);
+    var southL = box(8.8, WALL_H, T, -5.9, midY, 6.15, mats.plaster);
+    var southR = box(8.8, WALL_H, T, 5.9, midY, 6.15, mats.plaster);
+    box(3.0, WALL_H - DOOR_H, T, 0, DOOR_H + (WALL_H - DOOR_H) / 2, 6.15, mats.plaster);
+    [southL, southR].forEach(obstacleFromBox);
+
+    // Skirting boards (walnut) along the inside of the walls
+    box(20, 0.12, 0.025, 0, 0.06, -11.84, mats.walnut);
+    box(0.025, 0.12, 18, -9.84, 0.06, -3, mats.walnut);
+    box(0.025, 0.12, 18, 9.84, 0.06, -3, mats.walnut);
+    box(8.0, 0.12, 0.025, -6, 0.06, 5.84, mats.walnut);
+    box(8.0, 0.12, 0.025, 6, 0.06, 5.84, mats.walnut);
+
+    // Windows with charcoal frames either side of the entrance
+    [-5.9, 5.9].forEach(function (x) {
+      box(6.0, 1.6, 0.02, x, 1.9, 6.33, mats.glass);
+      box(6.1, 0.07, 0.08, x, 2.75, 6.32, mats.charcoal);
+      box(6.1, 0.07, 0.08, x, 1.05, 6.32, mats.charcoal);
+      box(0.07, 1.7, 0.08, x - 3.02, 1.9, 6.32, mats.charcoal);
+      box(0.07, 1.7, 0.08, x + 3.02, 1.9, 6.32, mats.charcoal);
+      box(0.05, 1.6, 0.04, x, 1.9, 6.34, mats.charcoal);
+    });
+    // Entrance glass doors and walnut door frame
+    box(3.0, DOOR_H, 0.02, 0, DOOR_H / 2, 6.33, mats.glass);
+    box(0.12, DOOR_H + 0.05, 0.24, -1.56, DOOR_H / 2, 6.2, mats.walnut);
+    box(0.12, DOOR_H + 0.05, 0.24, 1.56, DOOR_H / 2, 6.2, mats.walnut);
+    box(3.24, 0.12, 0.24, 0, DOOR_H + 0.05, 6.2, mats.walnut);
+    box(0.05, DOOR_H, 0.06, -1.5, DOOR_H / 2, 6.34, mats.charcoal);
+    box(0.05, DOOR_H, 0.06, 1.5, DOOR_H / 2, 6.34, mats.charcoal);
+
+    // ---- Exterior canopy and logo sign (logo hotspot) ----
+    box(4.8, 0.12, 1.4, 0, 2.95, 6.9, mats.walnut);
+    box(4.6, 0.9, 0.08, 0, 3.4, 7.6, mats.charcoal);
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'G S ENTERPRISES', 'Crafting Spaces. Creating Experiences.', '#161618', '#f1ece2'), roughness: 0.6 }));
+    sign.position.set(0, 3.4, 7.66);
+    add(sign, null, 'logo');
+
+    // ---- Reception and quotation desks ----
+    var recDesk = box(2.6, 1.0, 0.8, -6.5, 0.5, 2.5, mats.walnut, null, 'reception');
+    box(2.66, 0.05, 0.9, -6.5, 1.02, 2.5, mats.marble, null, 'reception');
+    contact(2.7, 1.0, -6.5, 2.5);
+    var recCard = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'RECEPTION', 'Tap for contact details', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+    recCard.position.set(-6.5, 1.5, 2.95);
+    add(recCard, null, 'reception');
+    obstacleFromBox(recDesk);
+
+    var quoteDesk = box(2.4, 1.0, 0.8, 6.5, 0.5, 2.5, mats.oak, null, 'quote');
+    box(2.46, 0.05, 0.9, 6.5, 1.02, 2.5, mats.marble, null, 'quote');
+    contact(2.5, 1.0, 6.5, 2.5);
+    var quoteCard = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'QUOTATION DESK', 'Tap to send an enquiry', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+    quoteCard.position.set(6.5, 1.5, 2.95);
+    add(quoteCard, null, 'quote');
+    obstacleFromBox(quoteDesk);
+
+    // ---- WhatsApp panel on the back wall ----
+    var waPanel = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.5),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'WHATSAPP US', '9324355955', '#1f6f3f', '#f1ece2'), roughness: 0.5 }));
+    waPanel.position.set(0, 1.9, -11.83);
+    waPanel.rotation.y = Math.PI;
+    add(waPanel, null, 'whatsapp');
+
+    // ---- Gallery pedestal ----
+    var pedestal = box(1.2, 1.0, 1.2, 3, 0.5, -5.5, mats.marble, null, 'gallery');
+    contact(1.25, 1.25, 3, -5.5);
+    var frame = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'PROJECT GALLERY', 'Concept renders', '#2b2623', '#f1ece2'), roughness: 0.6 }));
+    frame.position.set(3, 1.9, -5.5 + 0.61);
+    add(frame, null, 'gallery');
+    obstacleFromBox(pedestal);
+
+    // ---- Service bays: built in local coordinates (wall at z = 0, room at +z) ----
+    function bay(svc) {
+      var g = new THREE.Group();
+      var id = svc.id;
+      box(3.4, WALL_H - 0.6, 0.08, 0, (WALL_H - 0.6) / 2, 0.04, mats.walnut, g, id);
+      var lbl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55),
+        new THREE.MeshStandardMaterial({ map: labelTexture(THREE, svc.name.toUpperCase(), '', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+      lbl.position.set(0, 2.9, 0.1);
+      add(lbl, g, id);
+
+      if (svc.id === 'living') {
+        // Sofa: body, cushions, back cushions, legs; coffee table with a marble top
+        box(2.2, 0.32, 0.9, 0, 0.3, 1.5, mats.fabric, g, id);
+        [-0.55, 0.55].forEach(function (x) { box(1.0, 0.14, 0.8, x, 0.52, 1.5, mats.fabricLight, g, id); });
+        box(2.2, 0.55, 0.18, 0, 0.7, 1.92, mats.fabric, g, id);
+        [-0.55, 0.55].forEach(function (x) { box(0.9, 0.36, 0.14, x, 0.85, 1.85, mats.fabricLight, g, id); });
+        box(0.2, 0.5, 0.9, -1.15, 0.45, 1.5, mats.fabric, g, id);
+        box(0.2, 0.5, 0.9, 1.15, 0.45, 1.5, mats.fabric, g, id);
+        [[-1, 1.1], [1, 1.1], [-1, 1.9], [1, 1.9]].forEach(function (p) { cyl(0.03, 0.14, p[0] * 0.95, 0.07, p[1], mats.walnut, g, id); });
+        contact(2.4, 1.1, 0, 1.5, g);
+        box(1.1, 0.06, 0.6, 0, 0.42, 3.0, mats.marble, g, id);
+        [[-0.45, 2.75], [0.45, 2.75], [-0.45, 3.25], [0.45, 3.25]].forEach(function (p) { cyl(0.03, 0.38, p[0], 0.2, p[1], mats.walnut, g, id); });
+        contact(1.2, 0.7, 0, 3.0, g);
+      } else if (svc.id === 'bedroom') {
+        // Bed: walnut frame, fabric headboard, mattress, pillows, bedside tables
+        box(2.4, 1.1, 0.14, 0, 0.55, 0.12, mats.fabric, g, id);
+        box(2.2, 0.3, 2.0, 0, 0.2, 1.2, mats.walnut, g, id);
+        box(2.1, 0.2, 1.9, 0, 0.45, 1.2, mats.ivory, g, id);
+        box(0.8, 0.12, 0.42, -0.5, 0.6, 0.45, mats.fabricLight, g, id);
+        box(0.8, 0.12, 0.42, 0.5, 0.6, 0.45, mats.fabricLight, g, id);
+        box(0.55, 0.45, 0.4, -1.5, 0.23, 0.35, mats.walnut, g, id);
+        box(0.55, 0.45, 0.4, 1.5, 0.23, 0.35, mats.walnut, g, id);
+        contact(2.6, 2.2, 0, 1.2, g);
+      } else if (svc.id === 'tv') {
+        // TV wall: walnut slatted panel, lacquered unit with handles, glossy TV
+        box(2.6, 0.5, 0.45, 0, 0.25, 0.4, mats.lacquer, g, id);
+        for (var i = -4; i <= 4; i++) box(0.08, 2.2, 0.06, i * 0.3, 1.5, 0.12, mats.walnut, g, id);
+        box(1.6, 0.9, 0.05, 0, 1.5, 0.35, mats.tv, g, id);
+        for (var h = -1; h <= 1; h += 2) box(0.4, 0.02, 0.02, h * 0.55, 0.48, 0.65, mats.metal, g, id);
+        box(0.8, 0.1, 0.12, 0, 0.12, 0.6, mats.charcoal, g, id);
+        contact(2.7, 0.6, 0, 0.5, g);
+      } else if (svc.id === 'kitchen') {
+        // Base run with door panels and bar handles, marble top, wall units, island
+        box(3.0, 0.9, 0.6, 0, 0.45, 0.3, mats.oak, g, id);
+        [-0.75, 0, 0.75].forEach(function (x) {
+          box(0.72, 0.8, 0.02, x, 0.45, 0.62, mats.oak, g, id);
+          box(0.5, 0.02, 0.02, x, 0.7, 0.64, mats.metal, g, id);
+        });
+        box(3.08, 0.04, 0.66, 0, 0.92, 0.32, mats.marble, g, id);
+        box(3.0, 0.8, 0.35, 0, 2.1, 0.18, mats.oak, g, id);
+        box(2.0, 0.9, 0.9, 0, 0.45, 2.2, mats.charcoal, g, id);
+        box(2.1, 0.04, 1.0, 0, 0.92, 2.2, mats.marble, g, id);
+        contact(3.1, 0.7, 0, 0.3, g);
+      } else if (svc.id === 'wardrobe') {
+        // Carcass, three doors with vertical handles, plinth
+        box(3.0, 0.1, 0.6, 0, 0.05, 0.3, mats.charcoal, g, id);
+        box(3.0, 2.5, 0.6, 0, 1.35, 0.3, mats.walnut, g, id);
+        for (var d = -1; d <= 1; d++) {
+          box(0.95, 2.4, 0.03, d * 1.0, 1.35, 0.63, mats.oak, g, id);
+          box(0.03, 0.5, 0.03, d * 1.0 + (d < 0 ? 0.35 : -0.35), 1.35, 0.66, mats.metal, g, id);
+        }
+        contact(3.1, 0.7, 0, 0.3, g);
+      } else if (svc.id === 'office') {
+        // Desk with metal legs, monitor, chair
+        box(2.0, 0.05, 0.8, 0, 0.75, 0.9, mats.oak, g, id);
+        [[-0.9, 0.5], [0.9, 0.5], [-0.9, 1.3], [0.9, 1.3]].forEach(function (p) { cyl(0.025, 0.73, p[0], 0.37, p[1], mats.metal, g, id); });
+        box(0.6, 0.36, 0.03, 0, 1.0, 0.45, mats.tv, g, id);
+        cyl(0.04, 0.02, 0, 0.78, 0.7, mats.metal, g, id);
+        box(0.6, 0.08, 0.55, 0, 0.5, 1.9, mats.fabric, g, id);
+        box(0.6, 0.55, 0.06, 0, 0.8, 2.1, mats.fabric, g, id);
+        cyl(0.03, 0.4, 0, 0.2, 1.9, mats.metal, g, id);
+        box(1.0, 1.8, 0.5, 1.2, 0.9, 0.3, mats.oak, g, id);
+        contact(2.1, 0.9, 0, 0.9, g);
+      }
+
+      if (svc.wall === 'west') { g.position.set(-10, 0, svc.z); g.rotation.y = Math.PI / 2; }
+      else if (svc.wall === 'east') { g.position.set(10, 0, svc.z); g.rotation.y = -Math.PI / 2; }
+      world.add(g);
+      return g;
+    }
+
+    SERVICES.forEach(function (svc) {
+      if (svc.free) {
+        // Dining set: freestanding, built in world space
+        var dg = new THREE.Group();
+        dg.position.set(svc.x, 0, svc.z);
+        box(2.4, 0.05, 1.0, 0, 0.76, 0, mats.walnut, dg, svc.id);
+        [[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].forEach(function (p) {
+          cyl(0.035, 0.72, p[0] * 1.05, 0.38, p[1], mats.walnut, dg, svc.id);
+        });
+        [-0.8, 0.8].forEach(function (x) {
+          box(0.45, 0.06, 0.45, x, 0.45, -0.85, mats.fabricLight, dg, svc.id);
+          box(0.45, 0.45, 0.05, x, 0.7, -1.05, mats.oak, dg, svc.id);
+          box(0.45, 0.45, 0.45, x, 0.25, 0.85, mats.oak, dg, svc.id);
+        });
+        contact(2.5, 1.5, 0, 0, dg);
+        world.add(dg);
+        dg.updateMatrixWorld(true);
+        var dBox = new THREE.Box3().setFromObject(dg);
+        obstacles.push({ minX: dBox.min.x, maxX: dBox.max.x, minZ: dBox.min.z, maxZ: dBox.max.z });
+        var dLabel = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.5),
+          new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'DINING SPACES', '', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+        dLabel.position.set(svc.x, 2.2, -11.8);
+        add(dLabel, null, svc.id);
+        return;
+      }
+      var g2 = bay(svc);
+      g2.updateMatrixWorld(true);
+      var b2 = new THREE.Box3().setFromObject(g2);
+      obstacles.push({ minX: b2.min.x, maxX: b2.max.x, minZ: b2.min.z, maxZ: b2.max.z });
+    });
+
+    // ---- Teleport markers (floor discs) and where the camera stands for each ----
+    var markers = [
+      { id: 'entrance', label: 'Entrance', x: 0, z: 4.6, look: [0, 0] },
+      { id: 'reception', label: 'Reception', x: -4.2, z: 3.6, look: [-6.5, 2.5] },
+      { id: 'quote', label: 'Quotation desk', x: 4.2, z: 3.6, look: [6.5, 2.5] },
+      { id: 'living', label: 'Luxury living rooms', x: -6.2, z: -1, look: [-10, -1] },
+      { id: 'bedroom', label: 'Modern bedrooms', x: -6.2, z: -5.5, look: [-10, -5.5] },
+      { id: 'tv', label: 'TV units', x: -6.2, z: -9.5, look: [-10, -9.5] },
+      { id: 'kitchen', label: 'Modular kitchens', x: 6.2, z: -1, look: [10, -1] },
+      { id: 'wardrobe', label: 'Designer wardrobes', x: 6.2, z: -5.5, look: [10, -5.5] },
+      { id: 'office', label: 'Office interiors', x: 6.2, z: -9.5, look: [10, -9.5] },
+      { id: 'dining', label: 'Dining spaces', x: -3, z: -3.6, look: [-3, -7] },
+      { id: 'gallery', label: 'Project gallery', x: 0.5, z: -3.2, look: [3, -5.5] }
+    ];
+    var discGeo = new THREE.CircleGeometry(0.4, 32);
+    markers.forEach(function (m, i) {
+      m.yaw = Math.atan2(-(m.look[0] - m.x), -(m.look[1] - m.z));
+      var disc = new THREE.Mesh(discGeo, new THREE.MeshStandardMaterial({ color: 0xa8744a, emissive: 0x5a3d2b, emissiveIntensity: 0.6, transparent: true, opacity: 0.8 }));
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.set(m.x, 0.012, m.z);
+      disc.userData.hotspot = 'tp:' + i;
+      hotspots.push(disc);
+      world.add(disc);
+    });
+
+    // ---- Lights: soft sky/bounce, warm sun through the windows, warm interior lamps ----
+    scene.add(new THREE.HemisphereLight(0xfff3e2, 0x3a3026, 0.6));
+    var key = new THREE.DirectionalLight(0xfff1dc, 0.85);
+    key.position.set(-4, 9, 12);
+    key.castShadow = shadows;
+    if (shadows) {
+      key.shadow.mapSize.set(shadowSize, shadowSize);
+      key.shadow.camera.left = -14; key.shadow.camera.right = 14;
+      key.shadow.camera.top = 12; key.shadow.camera.bottom = -14;
+      key.shadow.camera.near = 1; key.shadow.camera.far = 32;
+      key.shadow.bias = -0.0004;
+      key.shadow.radius = 3;
+    }
+    scene.add(key);
+    scene.add(key.target);
+    [[-5, WALL_H - 0.4, -8], [5, WALL_H - 0.4, -8], [-5, WALL_H - 0.4, -1.5], [5, WALL_H - 0.4, -1.5]].forEach(function (p) {
+      var pl = new THREE.PointLight(0xffd9a0, 0.45, 9);
+      pl.position.set(p[0], p[1], p[2]);
+      scene.add(pl);
+    });
+
+    var spawn = markers[0];
+    return {
+      scene: scene, obstacles: obstacles, hotspots: hotspots, markers: markers, room: ROOM,
+      spawn: { x: spawn.x, z: spawn.z, yaw: spawn.yaw },
+      intro: { from: { x: 0, z: 14, yaw: 0 }, to: { x: spawn.x, z: spawn.z, yaw: spawn.yaw }, seconds: 4 },
+      keyLight: key
+    };
+  }
+
+  return { build: build, SERVICES: SERVICES, ROOM: ROOM };
+});

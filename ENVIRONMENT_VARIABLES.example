@@ -1,0 +1,39 @@
+# ENVIRONMENT_VARIABLES.example
+#
+# Copy this file to .env.local for local work, or enter the values in your hosting provider's
+# secret store. Never commit real values to GitHub. The GitHub Pages site (index.html) cannot read
+# these variables; they are for a backend or serverless function, if one is added later.
+# Values below are placeholders.
+
+# --- Site ---
+SITE_URL=https://YOUR-DOMAIN
+BUSINESS_NAME=G S ENTERPRISES
+BUSINESS_PHONE=9324355955
+BUSINESS_WHATSAPP=919324355955
+BUSINESS_EMAIL=YOUR-EMAIL@example.com
+
+# --- Analytics and search (only if added) ---
+GA_MEASUREMENT_ID=G-XXXXXXXXXX
+GOOGLE_SITE_VERIFICATION=REPLACE_WITH_SEARCH_CONSOLE_TOKEN
+
+# --- Backend: Supabase (not yet configured) ---
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+SUPABASE_ANON_KEY=REPLACE_WITH_PUBLIC_ANON_KEY
+# Server-side only. Never expose this key in the browser.
+SUPABASE_SERVICE_ROLE_KEY=REPLACE_WITH_SERVICE_ROLE_KEY
+
+# --- Google Places (reviews and ratings, not yet configured) ---
+# Server-side only, restricted to the Places API and your domain.
+GOOGLE_PLACES_API_KEY=REPLACE_WITH_PLACES_API_KEY
+GOOGLE_PLACE_ID=REPLACE_WITH_PLACE_ID
+
+# --- CAPTCHA: Cloudflare Turnstile (not yet configured) ---
+TURNSTILE_SITE_KEY=REPLACE_WITH_SITE_KEY
+# Server-side only.
+TURNSTILE_SECRET_KEY=REPLACE_WITH_SECRET_KEY
+
+# --- Email for verification and password reset (handled by Supabase Auth SMTP settings) ---
+SMTP_HOST=REPLACE_WITH_SMTP_HOST
+SMTP_PORT=587
+SMTP_USER=REPLACE_WITH_SMTP_USER
+SMTP_PASSWORD=REPLACE_WITH_SMTP_PASSWORD

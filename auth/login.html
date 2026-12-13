@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Log in | G S Enterprises</title>
+<link rel="stylesheet" href="../css/auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/gs-auth.js"></script>
+</head>
+<body>
+<a class="skip" href="#f">Skip to form</a>
+<header class="top">
+  <a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</a>
+  <nav aria-label="Account"><a href="signup.html">Create account</a></nav>
+</header>
+<main class="wrap">
+  <div class="card">
+    <p class="eyebrow">Customer login</p>
+    <h1>Welcome back</h1>
+    <p class="lead">Log in to see your enquiries and update your profile.</p>
+
+    <p id="unavailable" class="msg err" role="alert" hidden>Accounts are temporarily unavailable on this page. Please contact us on WhatsApp at 9324355955.</p>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+    <form id="f" novalidate>
+      <label>Email
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        <span class="fe" id="e-email" role="alert"></span>
+      </label>
+      <label>Password
+        <span class="pw">
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <button type="button" id="toggle" aria-controls="password" aria-pressed="false">Show</button>
+        </span>
+        <span class="fe" id="e-password" role="alert"></span>
+      </label>
+      <button class="btn" id="submit" type="submit"><span class="spinner" aria-hidden="true"></span><span>Log in</span></button>
+    </form>
+    <button class="btn ghost" id="resend" type="button" hidden style="margin-top:14px;width:100%"><span class="spinner" aria-hidden="true"></span><span>Send a new verification email</span></button>
+
+    <div class="links">
+      <a href="forgot-password.html">Forgot password?</a>
+      <a href="signup.html">New here? Create an account</a>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var A = window.GSAuth;
+  var params = new URLSearchParams(window.location.search);
+  var next = A.safeNext(params.get('next'), 'account/index.html');
+  var msg = document.getElementById('msg');
+  var form = document.getElementById('f');
+  var btn = document.getElementById('submit');
+
+  function say(text, kind) { msg.textContent = text; msg.className = 'msg show ' + kind; }
+  function fieldError(id, text) { document.getElementById('e-' + id).textContent = text || ''; }
+
+  var resend = document.getElementById('resend');
+  var reasons = {
+    idle: 'You were logged out after 30 minutes of inactivity. Please log in again.',
+    signedout: 'You have been logged out.',
+    expired: 'Your session has ended. Please log in again.',
+    reset: 'Your password has been updated. Log in with your new password.'
+  };
+  if (reasons[params.get('reason')]) say(reasons[params.get('reason')], 'info');
+
+  if (!A.configured() || !A.sdkLoaded()) {
+    document.getElementById('unavailable').hidden = false;
+    btn.disabled = true;
+    return;
+  }
+
+  function working(on) { btn.disabled = on; btn.classList.toggle('busy', on); }
+
+  // Email verification links land on this page.
+  var link = A.emailLinkParams();
+  if (link.error) {
+    A.cleanUrl();
+    say('That email link is invalid, already used or has expired. If your account is verified, just log in. Otherwise enter your email and request a new verification email.', 'err');
+    resend.hidden = false;
+  } else if (link.code || link.tokenHash) {
+    working(true);
+    say('Verifying your email...', 'info');
+    A.completeEmailLink(link).then(function (r) {
+      A.cleanUrl();
+      if (r.session) {
+        A.touch();
+        say('Your email is verified. Opening your account...', 'ok');
+        setTimeout(function () { window.location.replace(A.pageUrl(next)); }, 1200);
+        return;
+      }
+      working(false);
+      if (r.otherBrowser) {
+        say('Your email link was opened in a different browser or device from the one you signed up on. Your email should now be verified: log in below.', 'info');
+      } else {
+        say('We could not verify that link. Try logging in. If that fails, request a new verification email.', 'err');
+        resend.hidden = false;
+      }
+    });
+  } else if (link.tokensInHash) {
+    A.cleanUrl();
+    say('Your email link was accepted. Please log in to continue.', 'info');
+  } else {
+    // Already signed in: go straight to the destination.
+    A.getSession().then(function (s) { if (s) window.location.replace(A.pageUrl(next)); });
+  }
+
+  resend.addEventListener('click', async function () {
+    var email = document.getElementById('email').value.trim();
+    fieldError('email', '');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fieldError('email', 'Enter your email address first.'); return; }
+    resend.disabled = true; resend.classList.add('busy');
+    var res = await A.getClient().auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: new URL('login.html', window.location.href).href } });
+    resend.disabled = false; resend.classList.remove('busy');
+    if (res.error) { say(A.friendly(res.error), 'err'); return; }
+    say('If that account still needs verifying, a new email is on its way. Check your inbox and spam folder.', 'ok');
+  });
+
+  document.getElementById('toggle').addEventListener('click', function () {
+    var pw = document.getElementById('password');
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    this.textContent = show ? 'Hide' : 'Show';
+    this.setAttribute('aria-pressed', String(show));
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    var ok = true;
+    fieldError('email', ''); fieldError('password', '');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fieldError('email', 'Please enter a valid email address.'); ok = false; }
+    if (!password) { fieldError('password', 'Please enter your password.'); ok = false; }
+    if (!ok) return;
+
+    working(true);
+    say('Logging you in...', 'info');
+    var res = await A.getClient().auth.signInWithPassword({ email: email, password: password });
+    if (res.error) {
+      say(A.friendly(res.error), 'err');
+      working(false);
+      resend.hidden = !(res.error.code === 'email_not_confirmed' || /not confirmed/i.test(res.error.message || ''));
+      document.getElementById('password').value = '';
+      return;
+    }
+    A.touch();
+    say('Logged in. Opening your account...', 'ok');
+    window.location.replace(A.pageUrl(next));
+  });
+})();
+</script>
+</body>
+</html>

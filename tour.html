@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Showroom — G S ENTERPRISES</title>
+<meta name="description" content="Walk through the G S ENTERPRISES 3D showroom: service displays, reception and quotation desk. The full 2D website is always available.">
+<meta name="robots" content="index,follow">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161618;--ink:#f1ece2;--mute:#9b958a;--wood:#a8744a;--line:#ffffff1f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene.hot{cursor:pointer}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--ink);background:none;color:var(--ink);text-decoration:none;font-size:12px;cursor:pointer;margin:0 8px 8px 0}
+.btn.f{background:var(--ink);color:#161618}
+.btn:hover{background:var(--wood);border-color:var(--wood);color:#fff}
+.btn.sm{padding:7px 10px;font-size:11px}
+#top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4vw;background:linear-gradient(#161618cc,#16161800);pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{color:var(--ink);text-decoration:none;font-size:13px;letter-spacing:.16em}
+#brand em{font-family:'Cormorant Garamond',Georgia,serif;text-transform:none;color:var(--wood)}
+#hud{position:fixed;left:12px;bottom:12px;z-index:10;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 24px);pointer-events:none}
+#hud>*{pointer-events:auto}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9;font-size:12px;color:#e4dccb;background:#161618b3;padding:6px 12px;border:1px solid var(--line);max-width:90vw;text-align:center;pointer-events:none}
+#hover{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9;font-size:12px;background:#161618cc;padding:4px 10px;border:1px solid var(--line);display:none;pointer-events:none}
+#menu{display:none;position:fixed;right:12px;top:56px;z-index:12;background:#1f1f22f2;border:1px solid var(--line);padding:10px;max-height:70vh;overflow:auto;width:min(260px,80vw)}
+#menu.o{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 8px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--line)}
+#menu button:hover{background:#ffffff0f}
+#joy{display:none;position:fixed;left:18px;bottom:64px;width:130px;height:130px;border-radius:50%;background:#ffffff12;border:1px solid var(--line);z-index:11;touch-action:none}
+#knob{position:absolute;width:52px;height:52px;border-radius:50%;background:#f1ece2cc;left:39px;top:39px;pointer-events:none}
+.touch #joy{display:block}
+.touch #hint{display:none}
+#panel{display:none;position:fixed;inset:0;z-index:30;background:#000a;align-items:flex-end;justify-content:center;padding:16px}
+#panel.o{display:flex}
+#pbox{background:var(--bg);border:1px solid var(--line);max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:24px 22px}
+#pbox h2{font:500 26px/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
+#pbox p{color:#d6cfc0;margin:0 0 14px}
+#pbox .note{font-size:12px;color:var(--mute)}
+#loader{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 70% 30%,#c98c55 0,#6b4528 25%,#1b1613 65%);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .8s}
+#loader.gone{opacity:0;pointer-events:none}
+#lbox{max-width:520px;width:100%;text-align:center}
+#lbox .k{font:500 12px Oswald,sans-serif;letter-spacing:.3em;color:var(--wood)}
+#lbox h1{font:500 clamp(30px,6vw,52px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:14px 0}
+#lbox h1 em{font-family:'Cormorant Garamond',Georgia,serif;text-transform:none;font-weight:400}
+#status{color:#e6dfd0;min-height:24px;margin:14px 0}
+#qual{display:none;margin:12px 0}
+#qual.o{display:block}
+#qual .btn{margin:4px}
+#qual .btn.a{background:var(--ink);color:#161618}
+#fallback{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);align-items:center;justify-content:center;padding:24px;text-align:center}
+#fallback.o{display:flex}
+.bar{height:3px;background:var(--line);margin:18px auto;width:min(360px,80vw)}
+.bar i{display:block;height:100%;width:0;background:var(--wood);transition:width .3s}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D showroom. Use WASD or arrow keys to walk and drag or move the mouse to look. Click highlighted objects for information."></canvas>
+
+<div id="top">
+  <a id="brand" href="index.html">G S <em>ENTERPRISES</em></a>
+  <div>
+    <a class="btn sm" href="index.html">2D site</a>
+    <button class="btn sm" id="bMenu" aria-expanded="false" aria-controls="menu">Rooms</button>
+    <button class="btn sm" id="bTour">Guided tour</button>
+  </div>
+</div>
+
+<div id="menu" role="menu"></div>
+<div id="hover"></div>
+<div id="hint">Click the screen to look around · WASD or arrow keys to walk · Click highlighted objects</div>
+
+<div id="hud"></div>
+<div id="joy" aria-hidden="true"><div id="knob"></div></div>
+
+<div id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div id="pbox">
+    <h2 id="ptitle"></h2>
+    <div id="pbody"></div>
+    <div id="pact"></div>
+    <button class="btn" id="pclose">Close</button>
+  </div>
+</div>
+
+<div id="loader">
+  <div id="lbox">
+    <div class="k">GS ENTERPRISES · VIRTUAL SHOWROOM</div>
+    <h1>Walk the <em>showroom</em></h1>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="status">Preparing the showroom…</div>
+    <div id="qual">
+      <p class="note">Choose graphics quality. Use Low on older or budget phones.</p>
+      <button class="btn" data-q="low">Low</button>
+      <button class="btn" data-q="medium">Medium</button>
+      <button class="btn" data-q="high">High</button>
+      <p class="note" id="qnote"></p>
+      <button class="btn f" id="enter">Enter showroom</button>
+    </div>
+    <p class="note" style="margin-top:18px"><a href="index.html" style="color:var(--wood)">Go to the 2D website instead</a></p>
+  </div>
+</div>
+
+<div id="fallback" role="alert">
+  <div>
+    <h2 style="font:500 26px Oswald,sans-serif;text-transform:uppercase">3D showroom unavailable</h2>
+    <p style="color:#d6cfc0">This device or connection cannot show the 3D showroom right now. Everything on the website is still available.</p>
+    <a class="btn f" href="index.html">Open the 2D website</a>
+    <a class="btn" href="tel:9324355955">Call 9324355955</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/tour-math.js"></script>
+<script src="js/tour-scene.js"></script>
+<script>
+(function () {
+  'use strict';
+  var WA_TEXT = 'Hello G S ENTERPRISES, I would like to enquire about your services.';
+  var WA_URL = 'https://wa.me/919324355955?text=' + encodeURIComponent(WA_TEXT);
+  var EYE = 1.6, RADIUS = 0.35, WALK = 2.0, SPRINT = 3.2, TELEPORT_S = 2.2;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  var isMobileUA = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isTouch) document.body.classList.add('touch');
+
+  function showFallback() {
+    $('#loader').classList.add('gone');
+    $('#fallback').classList.add('o');
+  }
+
+  // Info shown in the panel for each clickable object. Text matches index.html.
+  var INFO = {
+    logo: { title: 'G S ENTERPRISES', body: '<p>Crafting Spaces. Creating Experiences. Custom furniture and complete interior solutions, designed around your lifestyle.</p>', acts: [['Go to homepage', 'index.html', true]] },
+    reception: { title: 'Reception', body: '<p>Owner: Mr. Santosh Yadav</p><p>Call <a href="tel:9324355955" style="color:#c99a6c">9324355955</a> or message on WhatsApp.</p>', acts: [['WhatsApp', WA_URL, true], ['Call 9324355955', 'tel:9324355955', false]] },
+    quote: { title: 'Quotation desk', body: '<p>No prices are shown. Mr. Yadav will give a custom quotation after seeing your requirements.</p>', acts: [['Send an enquiry', 'index.html#contact', false]] },
+    whatsapp: { title: 'WhatsApp us', body: '<p>Message the studio on <strong>9324355955</strong>. Attach room photos in the chat.</p>', acts: [['Open WhatsApp', WA_URL, true]] },
+    gallery: { title: 'Project gallery', body: '<p>Concept renders shown as inspiration. They are not completed G S ENTERPRISES projects.</p>', acts: [['View the gallery', 'index.html#projects', false]] }
+  };
+  window.GS_SERVICE_TEXT = {};
+  var SVC = window.GSShowroom ? window.GSShowroom.SERVICES : [];
+  SVC.forEach(function (s) {
+    INFO[s.id] = { title: s.name, body: '<p>' + s.text + '</p><p class="note">Illustrative showroom display. Not a completed project.</p>', acts: [['Enquire about this', 'index.html#contact', false], ['See the gallery', 'index.html#projects', false]] };
+  });
+
+  function openPanel(id) {
+    var d = INFO[id];
+    if (!d) return;
+    $('#ptitle').textContent = d.title;
+    $('#pbody').innerHTML = d.body;
+    var act = $('#pact');
+    act.innerHTML = '';
+    d.acts.forEach(function (a) {
+      var el = document.createElement('a');
+      el.className = 'btn' + (act.children.length === 0 ? ' f' : '');
+      el.href = a[1];
+      el.textContent = a[0];
+      if (a[2]) { el.target = '_blank'; el.rel = 'noopener'; }
+      act.appendChild(el);
+    });
+    $('#panel').classList.add('o');
+    $('#pclose').focus();
+  }
+  function closePanel() { $('#panel').classList.remove('o'); }
+  $('#pclose').onclick = closePanel;
+  $('#panel').onclick = function (e) { if (e.target.id === 'panel') closePanel(); };
+
+  // Build the scene and controller once the page is ready.
+  var quality = 'medium';
+  try { quality = localStorage.getItem('gsTourQuality') || (isMobileUA ? 'medium' : 'high'); } catch (e) { quality = isMobileUA ? 'medium' : 'high'; }
+
+  function setBar(p) { $('#bar').style.width = p + '%'; }
+  function setStatus(t) { $('#status').textContent = t; }
+
+  function start() {
+    if (!window.THREE || !window.GSTourMath || !window.GSShowroom) return showFallback();
+    var canvas = $('#scene');
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: quality !== 'low', powerPreference: 'high-performance' });
+    } catch (e) { return showFallback(); }
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); showFallback(); });
+
+    setBar(30); setStatus('Building the showroom…');
+    var shadows = quality !== 'low';
+    var shadowSize = quality === 'high' ? 2048 : 1024;
+    var S;
+    try { S = GSShowroom.build(THREE, { shadows: shadows, shadowSize: shadowSize }); }
+    catch (e) { return showFallback(); }
+    renderer.shadowMap.enabled = shadows;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    var dpr = window.devicePixelRatio || 1;
+    renderer.setPixelRatio(quality === 'low' ? 1 : Math.min(dpr, quality === 'medium' ? 1.5 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+    var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 120);
+    var raycaster = new THREE.Raycaster();
+    var center = new THREE.Vector2(0, 0);
+
+    var player = { x: S.spawn.x, z: S.spawn.z, yaw: S.spawn.yaw, pitch: 0 };
+    var keys = {};
+    var joy = { x: 0, y: 0 };
+    var tween = null;            // {from, to, t0, dur, onDone}
+    var introDone = false;
+    var guided = null;           // {i, next}
+
+    function applyCamera() {
+      camera.position.set(player.x, EYE, player.z);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
+
+    function resize() {
+      var w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+
+    // ---- Teleport and guided tour ----
+    function teleportTo(m, dur) {
+      tween = {
+        from: { x: player.x, z: player.z, yaw: player.yaw },
+        to: { x: m.x, z: m.z, yaw: m.yaw },
+        t0: performance.now(), dur: (dur || TELEPORT_S) * 1000, onDone: null
+      };
+      // Shortest turn between yaws
+      var dy = tween.to.yaw - tween.from.yaw;
+      while (dy > Math.PI) dy -= 2 * Math.PI;
+      while (dy < -Math.PI) dy += 2 * Math.PI;
+      tween.to.yaw = tween.from.yaw + dy;
+    }
+    function stopGuided() { guided = null; $('#bTour').textContent = 'Guided tour'; }
+    function startGuided() {
+      guided = { i: 0 };
+      $('#bTour').textContent = 'Stop tour';
+      teleportTo(S.markers[0], 2.5);
+      tween.onDone = function () { guided.next = performance.now() + 1200; };
+    }
+
+    // Menu of rooms
+    var menu = $('#menu');
+    var hud = $('#hud');
+    S.markers.forEach(function (m, i) {
+      var b = document.createElement('button');
+      b.textContent = m.label;
+      b.setAttribute('role', 'menuitem');
+      b.onclick = function () { menu.classList.remove('o'); $('#bMenu').setAttribute('aria-expanded', 'false'); stopGuided(); teleportTo(m); };
+      menu.appendChild(b);
+    });
+    $('#bMenu').onclick = function () {
+      var o = menu.classList.toggle('o');
+      this.setAttribute('aria-expanded', String(o));
+    };
+    $('#bTour').onclick = function () { if (guided) stopGuided(); else startGuided(); };
+
+    var quick = [['Reception', 'reception'], ['Quotation desk', 'quote'], ['Living', 'living'], ['Kitchens', 'kitchen']];
+    quick.forEach(function (q) {
+      var m = S.markers.filter(function (x) { return x.id === q[1]; })[0];
+      var b = document.createElement('button');
+      b.className = 'btn sm';
+      b.textContent = q[0];
+      b.onclick = function () { stopGuided(); teleportTo(m); };
+      hud.appendChild(b);
+    });
+    var qlab = document.createElement('span');
+    qlab.className = 'btn sm';
+    qlab.style.pointerEvents = 'none';
+    qlab.textContent = 'Graphics: ' + quality;
+    hud.appendChild(qlab);
+
+    // ---- Keyboard ----
+    var KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+    window.addEventListener('keydown', function (e) {
+      if ($('#panel').classList.contains('o') || !introDone) {
+        if (e.code === 'Escape') closePanel();
+        return;
+      }
+      if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+      if (guided && KEYMAP[e.code]) stopGuided();
+      if (e.code === 'Escape') closePanel();
+    });
+    window.addEventListener('keyup', function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+    window.addEventListener('blur', function () { keys = {}; });
+
+    // ---- Mouse and touch look, click to interact ----
+    var down = null, dragging = false, lastX = 0, lastY = 0;
+    var locked = false;
+    document.addEventListener('pointerlockchange', function () { locked = document.pointerLockElement === canvas; });
+
+    function pick(clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      var ndc = locked ? center : new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      var hits = raycaster.intersectObjects(S.hotspots, true);
+      for (var i = 0; i < hits.length; i++) {
+        var o = hits[i].object;
+        if (o.userData && o.userData.hotspot) return { id: o.userData.hotspot, dist: hits[i].distance };
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      if (!introDone) return;
+      down = { x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now() };
+      lastX = e.clientX; lastY = e.clientY;
+      dragging = false;
+      if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!introDone) return;
+      if (locked) {
+        player.yaw -= e.movementX * 0.0022;
+        player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * 0.0018));
+        return;
+      }
+      if (!down || down.id !== e.pointerId) {
+        if (!isTouch) updateHover(e.clientX, e.clientY);
+        return;
+      }
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 8) dragging = true;
+      if (dragging && !tween) {
+        player.yaw -= dx * 0.0042;
+        player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - dy * 0.0032));
+        if (guided) stopGuided();
+      }
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', function (e) {
+      if (!down || down.id !== e.pointerId) return;
+      var wasTap = !dragging && performance.now() - down.t < 500;
+      down = null;
+      if (!wasTap || !introDone) return;
+      var hit = pick(e.clientX, e.clientY);
+      if (hit && hit.id.indexOf('tp:') === 0) {
+        stopGuided();
+        teleportTo(S.markers[+hit.id.slice(3)]);
+        return;
+      }
+      if (hit) { openPanel(hit.id); return; }
+      if (!isTouch && !locked) canvas.requestPointerLock && canvas.requestPointerLock();
+    });
+    canvas.addEventListener('pointercancel', function () { down = null; dragging = false; });
+
+    var hoverEl = $('#hover');
+    var lastHover = 0;
+    function updateHover(x, y) {
+      var now = performance.now();
+      if (now - lastHover < 90) return;
+      lastHover = now;
+      var hit = pick(x, y);
+      var label = hit ? hintFor(hit.id) : '';
+      canvas.classList.toggle('hot', !!hit);
+      hoverEl.style.display = label ? 'block' : 'none';
+      hoverEl.textContent = label;
+    }
+    function hintFor(id) {
+      if (id.indexOf('tp:') === 0) return 'Teleport: ' + S.markers[+id.slice(3)].label;
+      return INFO[id] ? 'Click: ' + INFO[id].title : '';
+    }
+
+    // ---- Joystick (touch) ----
+    var joyEl = $('#joy'), knob = $('#knob'), joyId = null;
+    function joyMove(e) {
+      var r = joyEl.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var v = GSTourMath.joystickVector(e.clientX - cx, e.clientY - cy, r.width / 2, 8);
+      joy = { x: v.x, y: v.y };
+      knob.style.left = (r.width / 2 - 26 + v.x * 40) + 'px';
+      knob.style.top = (r.height / 2 - 26 + v.y * 40) + 'px';
+    }
+    joyEl.addEventListener('pointerdown', function (e) { joyId = e.pointerId; joyEl.setPointerCapture(e.pointerId); stopGuided(); joyMove(e); });
+    joyEl.addEventListener('pointermove', function (e) { if (e.pointerId === joyId) joyMove(e); });
+    function joyEnd(e) { if (e.pointerId === joyId) { joyId = null; joy = { x: 0, y: 0 }; knob.style.left = '39px'; knob.style.top = '39px'; } }
+    joyEl.addEventListener('pointerup', joyEnd);
+    joyEl.addEventListener('pointercancel', joyEnd);
+
+    // ---- Loop ----
+    var last = performance.now();
+    var introStart = performance.now();
+    var introSec = S.intro.seconds;
+    var prev = { x: 0, z: 0 };
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (!introDone) {
+        var t = Math.min(1, (now - introStart) / (introSec * 1000));
+        var e = GSTourMath.ease(t);
+        var a = S.intro.from, b = S.intro.to;
+        player.x = a.x + (b.x - a.x) * e;
+        player.z = a.z + (b.z - a.z) * e;
+        player.yaw = a.yaw + (b.yaw - a.yaw) * e;
+        if (t >= 1) { introDone = true; $('#hint').style.display = ''; }
+      } else if (tween) {
+        var tt = Math.min(1, (now - tween.t0) / tween.dur);
+        var k = GSTourMath.ease(tt);
+        player.x = tween.from.x + (tween.to.x - tween.from.x) * k;
+        player.z = tween.from.z + (tween.to.z - tween.from.z) * k;
+        player.yaw = tween.from.yaw + (tween.to.yaw - tween.from.yaw) * k;
+        if (tt >= 1) {
+          var cb = tween.onDone; tween = null;
+          if (cb) cb();
+        }
+      } else if (guided) {
+        if (guided.next && now >= guided.next) {
+          guided.next = null;
+          guided.i = (guided.i + 1) % S.markers.length;
+          teleportTo(S.markers[guided.i], 2.5);
+          tween.onDone = function () { guided.next = performance.now() + 1200; };
+        }
+      } else {
+        // Walk: keys plus joystick, in the direction the camera faces
+        var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+        var rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+        var f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) - joy.y;
+        var s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x;
+        var sp = (keys.shift ? SPRINT : WALK) * dt;
+        var dx = (fx * f + rx * s) * sp;
+        var dz = (fz * f + rz * s) * sp;
+        if (dx || dz) {
+          var p = GSTourMath.moveWithCollision(player, dx, dz, RADIUS, S.obstacles, S.room);
+          player.x = p.x; player.z = p.z;
+        }
+      }
+
+      applyCamera();
+      renderer.render(S.scene, camera);
+    }
+
+    window.addEventListener('keydown', function (e) { if (e.key === 'Shift') keys.shift = true; });
+    window.addEventListener('keyup', function (e) { if (e.key === 'Shift') keys.shift = false; });
+
+    applyCamera();
+    resize();
+    setBar(100);
+    setStatus('Ready.');
+    // Intro starts now; a tap on the canvas skips it.
+    requestAnimationFrame(function (t) {
+      last = t;
+      introStart = t;
+      frame(t);
+    });
+    window.skipIntro = function () { if (!introDone) { introDone = true; player.x = S.spawn.x; player.z = S.spawn.z; player.yaw = S.spawn.yaw; } };
+    canvas.addEventListener('pointerdown', function () { window.skipIntro(); });
+  }
+
+  // Loader: quality choice then start. Quality is remembered and applied on next load.
+  function ready() {
+    var q = $('#qual');
+    q.classList.add('o');
+    $('#bar').style.width = '20%';
+    $('#status').textContent = 'Choose graphics quality to continue.';
+    $('#loader').classList.remove('gone');
+    function mark(level) {
+      quality = level;
+      Array.prototype.forEach.call(q.querySelectorAll('[data-q]'), function (b) { b.classList.toggle('a', b.getAttribute('data-q') === level); });
+      $('#qnote').textContent = level === 'low' ? 'Low: no shadows, lower resolution. Best for budget phones.' : level === 'medium' ? 'Medium: soft shadows, balanced for most Android phones.' : 'High: sharper shadows. Best on recent phones and laptops.';
+      try { localStorage.setItem('gsTourQuality', level); } catch (e) {}
+    }
+    Array.prototype.forEach.call(q.querySelectorAll('[data-q]'), function (b) { b.onclick = function () { mark(b.getAttribute('data-q')); }; });
+    mark(quality);
+    $('#enter').onclick = function () {
+      $('#loader').classList.add('gone');
+      q.classList.remove('o');
+      start();
+    };
+  }
+
+  // Start when libraries are present; otherwise show the 2D fallback.
+  function boot() {
+    if (!window.THREE || !window.GSTourMath || !window.GSShowroom) {
+      $('#status').textContent = 'The 3D showroom could not load on this connection.';
+      $('#qual').classList.remove('o');
+      setTimeout(showFallback, 1200);
+      return;
+    }
+    ready();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>

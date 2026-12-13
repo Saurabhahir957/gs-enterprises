@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace YOUR-DOMAIN with your live GitHub Pages or custom domain address.
+Sitemap: https://YOUR-DOMAIN/sitemap.xml

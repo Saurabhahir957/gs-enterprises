@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My account | G S Enterprises</title>
+<link rel="stylesheet" href="../css/auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/gs-auth.js"></script>
+<script src="../js/gs-guard.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</a>
+  <nav aria-label="Account"><a href="../index.html">Website</a> <a href="../admin/index.html" id="admin-link" hidden>Admin</a> <a href="#" id="logout">Log out</a></nav>
+</header>
+
+<main class="wrap wide" id="main" tabindex="-1">
+  <p id="unavailable" class="msg err" role="alert" hidden>Your account is temporarily unavailable. Please contact us on WhatsApp at 9324355955.</p>
+  <p id="denied" class="msg err" role="alert" hidden>You need to log in to see this page. <a href="../auth/login.html?next=account/index.html">Log in</a></p>
+  <p id="banner" class="msg" role="status" aria-live="polite"></p>
+
+  <div id="app" hidden>
+    <p class="eyebrow">Customer account</p>
+    <h1 id="hello">Your account</h1>
+    <p class="lead" id="who"></p>
+
+    <div class="grid two">
+      <section class="card" aria-labelledby="h-profile">
+        <h2 id="h-profile" style="font-size:20px">Profile</h2>
+        <p class="note" style="margin:10px 0">Your email is managed by your login and cannot be changed here.</p>
+        <form id="profile" novalidate>
+          <label>Email
+            <input id="p-email" type="email" readonly>
+          </label>
+          <label>Full name
+            <input id="p-name" maxlength="120" autocomplete="name" required>
+            <span class="fe" id="e-p-name" role="alert"></span>
+          </label>
+          <label>Phone <span class="hint">(optional)</span>
+            <input id="p-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel">
+            <span class="fe" id="e-p-phone" role="alert"></span>
+          </label>
+          <div class="row"><button class="btn" type="submit" id="save-profile"><span class="spinner" aria-hidden="true"></span><span>Save profile</span></button></div>
+          <p class="msg" id="m-profile" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="h-pw">
+        <h2 id="h-pw" style="font-size:20px">Change password</h2>
+        <p class="note" style="margin:10px 0">For your security, we ask for your current password first.</p>
+        <form id="pwform" novalidate>
+          <label>Current password
+            <span class="pw"><input id="pw-current" type="password" autocomplete="current-password" maxlength="128" required></span>
+          </label>
+          <label>New password <span class="hint">(at least 8 characters)</span>
+            <span class="pw"><input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></span>
+            <span class="fe" id="e-pw-new" role="alert"></span>
+          </label>
+          <label>Confirm new password
+            <input id="pw-confirm" type="password" autocomplete="new-password" maxlength="128" required>
+            <span class="fe" id="e-pw-confirm" role="alert"></span>
+          </label>
+          <div class="row"><button class="btn" type="submit" id="save-pw"><span class="spinner" aria-hidden="true"></span><span>Update password</span></button></div>
+          <p class="msg" id="m-pw" role="status"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px" aria-labelledby="h-enq">
+      <h2 id="h-enq" style="font-size:20px">Your enquiries</h2>
+      <p class="note" style="margin:10px 0">Enquiries you have sent while logged in. Reference numbers start with GS-.</p>
+      <div class="toolbar">
+        <button class="btn ghost" id="reload-enq" type="button">Refresh</button>
+      </div>
+      <p class="msg" id="m-enq" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Reference</th><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col">Last update</th></tr></thead>
+          <tbody id="enq-body"><tr><td colspan="5" class="empty">Loading your enquiries...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px" aria-labelledby="h-set">
+      <h2 id="h-set" style="font-size:20px">Session</h2>
+      <p class="note" style="margin:10px 0">You are logged out automatically after <span id="idle-min"></span> minutes without activity.</p>
+      <div class="row"><button class="btn danger" id="logout2" type="button">Log out</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  var A = window.GSAuth;
+  var state = null;
+  var banner = document.getElementById('banner');
+  function say(el, text, kind) { el.textContent = text; el.className = 'msg show ' + kind; }
+  function clear(el) { el.textContent = ''; el.className = 'msg'; }
+  function fe(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(d) { try { return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  var STATUS = { 'new': 'New', pending: 'In progress', completed: 'Completed', cancelled: 'Cancelled' };
+
+  document.getElementById('idle-min').textContent = GSGuard.IDLE_MINUTES;
+
+  GSGuard.guard({ next: 'account/index.html' }).then(function (ctx) {
+    if (!ctx) return;
+    state = ctx;
+    document.getElementById('app').hidden = false;
+    document.getElementById('admin-link').hidden = ctx.profile.role !== 'admin'; // convenience only; RLS protects the data
+    document.getElementById('who').textContent = 'Signed in as ' + ctx.session.user.email;
+    document.getElementById('p-email').value = ctx.session.user.email;
+    document.getElementById('p-name').value = ctx.profile.full_name || '';
+    document.getElementById('p-phone').value = ctx.profile.phone || '';
+    if (ctx.profile.full_name) document.getElementById('hello').textContent = 'Hello, ' + ctx.profile.full_name.split(' ')[0];
+    loadEnquiries();
+  });
+
+  // Profile save: RLS allows updates only to the caller's own row, and only to name and phone.
+  document.getElementById('profile').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    clear(document.getElementById('m-profile'));
+    fe('e-p-name', ''); fe('e-p-phone', '');
+    var name = document.getElementById('p-name').value.trim();
+    var phone = document.getElementById('p-phone').value.trim();
+    var ok = true;
+    if (name.length < 2 || name.length > 120) { fe('e-p-name', 'Please enter your full name (2 to 120 characters).'); ok = false; }
+    if (phone && !/^[0-9+()\s-]{7,20}$/.test(phone)) { fe('e-p-phone', 'Please enter a valid phone number.'); ok = false; }
+    if (!ok || !state) return;
+    var btn = document.getElementById('save-profile');
+    btn.disabled = true; btn.classList.add('busy');
+    say(document.getElementById('m-profile'), 'Saving...', 'info');
+    var res = await state.client.from('profiles').update({ full_name: name, phone: phone || null }).eq('id', state.session.user.id).select('id');
+    btn.disabled = false; btn.classList.remove('busy');
+    if (res.error || !res.data || res.data.length !== 1) {
+      say(document.getElementById('m-profile'), res.error ? A.friendly(res.error) : 'We could not save your profile. Please try again.', 'err');
+      return;
+    }
+    say(document.getElementById('m-profile'), 'Your profile has been saved.', 'ok');
+  });
+
+  // Password change: re-verify the current password, then update it.
+  document.getElementById('pwform').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var m = document.getElementById('m-pw');
+    clear(m);
+    fe('e-pw-new', ''); fe('e-pw-confirm', '');
+    var current = document.getElementById('pw-current').value;
+    var next = document.getElementById('pw-new').value;
+    var confirm = document.getElementById('pw-confirm').value;
+    if (!current) { say(m, 'Please enter your current password.', 'err'); return; }
+    if (next.length < 8) { fe('e-pw-new', 'Your new password must be at least 8 characters.'); return; }
+    if (next !== confirm) { fe('e-pw-confirm', 'The two passwords do not match.'); return; }
+    if (!state) return;
+    var btn = document.getElementById('save-pw');
+    btn.disabled = true; btn.classList.add('busy');
+    say(m, 'Updating your password...', 'info');
+    var check = await state.client.auth.signInWithPassword({ email: state.session.user.email, password: current });
+    if (check.error) {
+      btn.disabled = false; btn.classList.remove('busy');
+      say(m, /invalid login credentials/i.test(check.error.message || '') ? 'Your current password is incorrect.' : A.friendly(check.error), 'err');
+      return;
+    }
+    var res = await state.client.auth.updateUser({ password: next });
+    btn.disabled = false; btn.classList.remove('busy');
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-confirm').value = '';
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    var others = await state.client.auth.signOut({ scope: 'others' });
+    say(m, others.error ? 'Your password has been updated. We could not sign out your other devices.' : 'Your password has been updated and other devices have been signed out.', 'ok');
+  });
+
+  // Enquiry history: RLS returns only enquiries linked to this account, with their status history.
+  async function loadEnquiries() {
+    var body = document.getElementById('enq-body');
+    var m = document.getElementById('m-enq');
+    say(m, 'Loading your enquiries...', 'info');
+    var res = await state.client
+      .from('customer_enquiries')
+      .select('reference, service, message, status, created_at, updated_at')
+      // Explicit filter: RLS also lets an admin read everyone's rows, which do not belong under "Your enquiries".
+      .eq('customer_id', state.session.user.id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (res.error) {
+      body.innerHTML = '<tr><td colspan="5" class="empty">Your enquiries could not be loaded.</td></tr>';
+      say(m, A.friendly(res.error), 'err');
+      return;
+    }
+    clear(m);
+    if (!res.data.length) {
+      body.innerHTML = '<tr><td colspan="5" class="empty">No enquiries yet. Send one from the homepage and it will appear here.</td></tr>';
+      return;
+    }
+    body.innerHTML = res.data.map(function (r) {
+      var st = r.status || 'new';
+      return '<tr><td><strong>' + esc(r.reference) + '</strong></td><td>' + esc(r.service || 'General') + '<br><small>' + esc(r.message) + '</small></td>' +
+        '<td><span class="pill ' + esc(st) + '">' + esc(STATUS[st] || st) + '</span></td>' +
+        '<td>' + esc(fmt(r.created_at)) + '</td><td>' + esc(fmt(r.updated_at)) + '</td></tr>';
+    }).join('');
+  }
+  document.getElementById('reload-enq').addEventListener('click', function () { if (state) loadEnquiries(); });
+
+  function logout(e) { if (e) e.preventDefault(); GSGuard.signOut(); }
+  document.getElementById('logout').addEventListener('click', logout);
+  document.getElementById('logout2').addEventListener('click', logout);
+})();
+</script>
+</body>
+</html>

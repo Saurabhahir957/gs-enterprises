@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | G S Enterprises</title>
+<link rel="stylesheet" href="../css/auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/gs-auth.js"></script>
+<script src="../js/gs-guard.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES &middot; ADMIN</a>
+  <nav aria-label="Admin"><a href="../index.html">Website</a> <a href="../account/index.html">My account</a> <a href="#" id="logout">Log out</a></nav>
+</header>
+
+<main class="wrap wide" id="main" tabindex="-1">
+  <p id="unavailable" class="msg err" role="alert" hidden>The admin area is temporarily unavailable.</p>
+  <div id="denied" class="card center" hidden>
+    <p class="eyebrow">Access denied</p>
+    <h1>Administrators only</h1>
+    <p class="lead">Your account does not have access to this area. If you think this is a mistake, contact the site owner.</p>
+    <div class="row" style="justify-content:center"><a class="btn ghost" href="../account/index.html">Go to my account</a></div>
+  </div>
+  <p id="banner" class="msg" role="status" aria-live="polite"></p>
+
+  <div id="app" hidden>
+    <p class="eyebrow">Administration</p>
+    <h1>Dashboard</h1>
+    <p class="lead" id="who"></p>
+
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button role="tab" aria-selected="true" aria-controls="t-overview" id="tab-overview" data-tab="overview">Overview</button>
+      <button role="tab" aria-selected="false" aria-controls="t-enquiries" id="tab-enquiries" data-tab="enquiries">Enquiries</button>
+      <button role="tab" aria-selected="false" aria-controls="t-contacts" id="tab-contacts" data-tab="contacts">Contact messages</button>
+      <button role="tab" aria-selected="false" aria-controls="t-customers" id="tab-customers" data-tab="customers">Customers</button>
+      <button role="tab" aria-selected="false" aria-controls="t-services" id="tab-services" data-tab="services">Services</button>
+      <button role="tab" aria-selected="false" aria-controls="t-portfolio" id="tab-portfolio" data-tab="portfolio">Portfolio</button>
+      <button role="tab" aria-selected="false" aria-controls="t-audit" id="tab-audit" data-tab="audit">Audit log</button>
+    </div>
+
+    <!-- Overview -->
+    <section class="panel" id="t-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="stat"><b id="s-customers">-</b><span>Registered customers</span></div>
+        <div class="stat"><b id="s-new">-</b><span>New enquiries</span></div>
+        <div class="stat"><b id="s-pending">-</b><span>Pending enquiries</span></div>
+        <div class="stat"><b id="s-completed">-</b><span>Completed enquiries</span></div>
+        <div class="stat"><b id="s-contacts">-</b><span>Unhandled messages</span></div>
+      </div>
+      <p class="note" style="margin-top:16px">Website content such as the homepage text and images is edited in the site files, not in this dashboard. The Services and Portfolio tabs store records in the database; the public pages do not display them yet.</p>
+      <p class="msg" id="m-overview" role="status"></p>
+    </section>
+
+    <!-- Enquiries -->
+    <section class="panel" id="t-enquiries" role="tabpanel" aria-labelledby="tab-enquiries" hidden>
+      <div class="toolbar">
+        <input id="q-enq" type="search" placeholder="Search name, reference, phone, email" aria-label="Search enquiries">
+        <select id="f-enq" aria-label="Filter by status">
+          <option value="">All statuses</option><option value="new">New</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn ghost" id="reload-enq" type="button">Refresh</button>
+      </div>
+      <p class="msg" id="m-enq" role="status"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Reference</th><th scope="col">Customer</th><th scope="col">Requirement</th><th scope="col">Status</th><th scope="col">Received</th></tr></thead>
+        <tbody id="enq-body"><tr><td colspan="5" class="empty">Open this tab to load enquiries.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- Contact messages -->
+    <section class="panel" id="t-contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
+      <div class="toolbar"><input id="q-con" type="search" placeholder="Search messages" aria-label="Search contact messages"><button class="btn ghost" id="reload-con" type="button">Refresh</button></div>
+      <p class="msg" id="m-con" role="status"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Received</th><th scope="col">From</th><th scope="col">Message</th><th scope="col">Handled</th></tr></thead>
+        <tbody id="con-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Customers -->
+    <section class="panel" id="t-customers" role="tabpanel" aria-labelledby="tab-customers" hidden>
+      <div class="toolbar"><input id="q-cus" type="search" placeholder="Search name or phone" aria-label="Search customers"><button class="btn ghost" id="reload-cus" type="button">Refresh</button></div>
+      <p class="note">Customers are listed for support. Roles cannot be changed from this dashboard. Admins are set only in the database (see SUPABASE_SETUP.md).</p>
+      <p class="msg" id="m-cus" role="status"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Role</th><th scope="col">Joined</th></tr></thead>
+        <tbody id="cus-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Services -->
+    <section class="panel" id="t-services" role="tabpanel" aria-labelledby="tab-services" hidden>
+      <div class="grid two">
+        <div class="card">
+          <h2 style="font-size:18px">Add service</h2>
+          <form id="svc-form" novalidate style="margin-top:12px">
+            <label>Name <input id="sv-name" maxlength="120" required></label>
+            <label>Slug <span class="hint">lowercase letters, digits and hyphens</span><input id="sv-slug" maxlength="80" required></label>
+            <label>Summary <textarea id="sv-sum" maxlength="400" rows="3"></textarea></label>
+            <label style="grid-template-columns:auto 1fr;align-items:center"><input id="sv-pub" type="checkbox" style="width:auto;min-height:0"> Marked as published</label>
+            <div class="row"><button class="btn" type="submit" id="sv-save"><span class="spinner" aria-hidden="true"></span><span>Add service</span></button></div>
+            <p class="msg" id="m-svc" role="status"></p>
+          </form>
+        </div>
+        <div class="table-wrap" style="align-self:start"><table>
+          <thead><tr><th scope="col">Service</th><th scope="col">Published</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="svc-body"><tr><td colspan="3" class="empty">Open this tab to load services.</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section class="panel" id="t-portfolio" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+      <div class="grid two">
+        <div class="card">
+          <h2 style="font-size:18px">Add project</h2>
+          <p class="note" style="margin:10px 0">Only use photographs of real, completed projects you own the rights to. Concept renders must be labelled as such. Images must be files in this site's <code>images/</code> folder.</p>
+          <form id="pf-form" novalidate style="margin-top:12px">
+            <label>Title <input id="pf-title" maxlength="160" required></label>
+            <label>Description <textarea id="pf-desc" maxlength="2000" rows="3"></textarea></label>
+            <label>Image path <span class="hint">e.g. images/kitchen2.jpg</span><input id="pf-img" maxlength="500"></label>
+            <label style="grid-template-columns:auto 1fr;align-items:center"><input id="pf-pub" type="checkbox" style="width:auto;min-height:0"> Marked as published</label>
+            <div class="row"><button class="btn" type="submit" id="pf-save"><span class="spinner" aria-hidden="true"></span><span>Add project</span></button></div>
+            <p class="msg" id="m-pf" role="status"></p>
+          </form>
+        </div>
+        <div class="table-wrap" style="align-self:start"><table>
+          <thead><tr><th scope="col">Project</th><th scope="col">Published</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="pf-body"><tr><td colspan="3" class="empty">Open this tab to load projects.</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Audit log -->
+    <section class="panel" id="t-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <div class="toolbar"><button class="btn ghost" id="reload-aud" type="button">Refresh</button></div>
+      <p class="note">Records changes made to services, portfolio projects and enquiry status.</p>
+      <p class="msg" id="m-aud" role="status"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Table</th><th scope="col">Record</th></tr></thead>
+        <tbody id="aud-body"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  var A = window.GSAuth;
+  var ctx = null;
+  var cache = { enq: [], con: [], cus: [] };
+  var loaded = {};
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(d) { try { return new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function say(el, text, kind) { el.textContent = text; el.className = 'msg show ' + kind; }
+  function clear(el) { el.textContent = ''; el.className = 'msg'; }
+  function busy(btn, on) { btn.disabled = on; btn.classList.toggle('busy', on); }
+  function matches(text, q) { return !q || String(text).toLowerCase().indexOf(q.toLowerCase()) >= 0; }
+  var SLUG = /^[a-z0-9-]{2,80}$/;
+  var IMG = /^images\/[A-Za-z0-9_\-\/.]{1,200}\.(jpg|jpeg|png|webp)$/i;
+
+  // Tabs
+  function showTab(name) {
+    document.querySelectorAll('[role="tab"]').forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.id !== 't-' + name; });
+    if (!loaded[name]) { loaded[name] = true; loaders[name](); }
+  }
+  document.querySelectorAll('[role="tab"]').forEach(function (t) {
+    t.addEventListener('click', function () { showTab(this.getAttribute('data-tab')); });
+  });
+
+  // Overview: counts come from a security-definer function that checks admin status itself.
+  async function loadOverview() {
+    var m = document.getElementById('m-overview'); clear(m);
+    say(m, 'Loading counts...', 'info');
+    var res = await ctx.client.rpc('admin_overview');
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    clear(m);
+    var d = res.data || {};
+    document.getElementById('s-customers').textContent = d.customers;
+    document.getElementById('s-new').textContent = d.new_enquiries;
+    document.getElementById('s-pending').textContent = d.pending_enquiries;
+    document.getElementById('s-completed').textContent = d.completed_enquiries;
+    document.getElementById('s-contacts').textContent = d.unhandled_contact_messages;
+  }
+
+  // Enquiries
+  async function loadEnquiries() {
+    var m = document.getElementById('m-enq'); say(m, 'Loading...', 'info');
+    var res = await ctx.client.from('customer_enquiries')
+      .select('id, reference, name, email, phone, service, message, status, created_at')
+      .order('created_at', { ascending: false }).limit(500);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    clear(m);
+    cache.enq = res.data;
+    renderEnquiries();
+  }
+  var STATUSES = ['new', 'pending', 'completed', 'cancelled'];
+  function renderEnquiries() {
+    var q = document.getElementById('q-enq').value.trim();
+    var f = document.getElementById('f-enq').value;
+    var rows = cache.enq.filter(function (r) {
+      return (!f || r.status === f) && (matches(r.reference, q) || matches(r.name, q) || matches(r.phone || '', q) || matches(r.email || '', q));
+    });
+    var body = document.getElementById('enq-body');
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="5" class="empty">No enquiries match.</td></tr>'; return; }
+    body.innerHTML = rows.map(function (r) {
+      var opts = STATUSES.map(function (s) { return '<option value="' + s + '"' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('');
+      return '<tr><td><strong>' + esc(r.reference) + '</strong></td>' +
+        '<td>' + esc(r.name) + '<br><small>' + esc(r.phone || '') + (r.phone && r.email ? ' &middot; ' : '') + esc(r.email || '') + '</small></td>' +
+        '<td>' + esc(r.service || 'General') + '<br><small>' + esc(r.message) + '</small></td>' +
+        '<td><label style="display:block"><span class="hint">Status</span><select data-enq="' + esc(r.id) + '" aria-label="Status for ' + esc(r.reference) + '">' + opts + '</select></label></td>' +
+        '<td>' + esc(fmt(r.created_at)) + '</td></tr>';
+    }).join('');
+  }
+  document.getElementById('enq-body').addEventListener('change', async function (e) {
+    var sel = e.target.closest('select[data-enq]');
+    if (!sel) return;
+    var id = sel.getAttribute('data-enq');
+    var m = document.getElementById('m-enq');
+    sel.disabled = true;
+    var res = await ctx.client.from('customer_enquiries').update({ status: sel.value }).eq('id', id).select('id');
+    sel.disabled = false;
+    if (res.error || !res.data || res.data.length !== 1) {
+      await loadEnquiries();
+      say(m, res.error ? A.friendly(res.error) : 'That enquiry could not be updated.', 'err');
+      return;
+    }
+    say(m, 'Status updated and recorded in the history.', 'ok');
+    var row = cache.enq.find(function (r) { return r.id === id; });
+    if (row) row.status = sel.value;
+    loadOverview();
+  });
+  document.getElementById('q-enq').addEventListener('input', renderEnquiries);
+  document.getElementById('f-enq').addEventListener('change', renderEnquiries);
+  document.getElementById('reload-enq').addEventListener('click', loadEnquiries);
+
+  // Contact messages
+  async function loadContacts() {
+    var m = document.getElementById('m-con'); say(m, 'Loading...', 'info');
+    var res = await ctx.client.from('contact_messages').select('id, name, email, phone, message, handled, created_at').order('created_at', { ascending: false }).limit(500);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    clear(m);
+    cache.con = res.data;
+    renderContacts();
+  }
+  function renderContacts() {
+    var q = document.getElementById('q-con').value.trim();
+    var rows = cache.con.filter(function (r) { return matches(r.name, q) || matches(r.email, q) || matches(r.message, q); });
+    var body = document.getElementById('con-body');
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No messages.</td></tr>'; return; }
+    body.innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(fmt(r.created_at)) + '</td><td>' + esc(r.name) + '<br><small>' + esc(r.email) + (r.phone ? ' &middot; ' + esc(r.phone) : '') + '</small></td>' +
+        '<td>' + esc(r.message) + '</td><td><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto;min-height:0" data-con="' + esc(r.id) + '"' + (r.handled ? ' checked' : '') + '> Handled</label></td></tr>';
+    }).join('');
+  }
+  document.getElementById('con-body').addEventListener('change', async function (e) {
+    var box = e.target.closest('input[data-con]');
+    if (!box) return;
+    var m = document.getElementById('m-con');
+    var res = await ctx.client.from('contact_messages').update({ handled: box.checked }).eq('id', box.getAttribute('data-con')).select('id');
+    if (res.error || !res.data || res.data.length !== 1) { say(m, res.error ? A.friendly(res.error) : 'That message could not be updated.', 'err'); box.checked = !box.checked; return; }
+    say(m, 'Message updated.', 'ok');
+    loadOverview();
+  });
+  document.getElementById('q-con').addEventListener('input', renderContacts);
+  document.getElementById('reload-con').addEventListener('click', loadContacts);
+
+  // Customers (read only)
+  async function loadCustomers() {
+    var m = document.getElementById('m-cus'); say(m, 'Loading...', 'info');
+    var res = await ctx.client.from('profiles').select('id, full_name, phone, role, created_at').order('created_at', { ascending: false }).limit(500);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    clear(m);
+    cache.cus = res.data;
+    renderCustomers();
+  }
+  function renderCustomers() {
+    var q = document.getElementById('q-cus').value.trim();
+    var rows = cache.cus.filter(function (r) { return matches(r.full_name || '', q) || matches(r.phone || '', q); });
+    var body = document.getElementById('cus-body');
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No customers match.</td></tr>'; return; }
+    body.innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(r.full_name || '(no name)') + '</td><td>' + esc(r.phone || '') + '</td><td>' + esc(r.role) + '</td><td>' + esc(fmt(r.created_at)) + '</td></tr>';
+    }).join('');
+  }
+  document.getElementById('q-cus').addEventListener('input', renderCustomers);
+  document.getElementById('reload-cus').addEventListener('click', loadCustomers);
+
+  // Services
+  async function loadServices() {
+    var body = document.getElementById('svc-body');
+    body.innerHTML = '<tr><td colspan="3" class="empty">Loading...</td></tr>';
+    var res = await ctx.client.from('services').select('id, slug, name, is_published, sort_order').order('sort_order').limit(200);
+    if (res.error) { body.innerHTML = '<tr><td colspan="3" class="empty">' + esc(A.friendly(res.error)) + '</td></tr>'; return; }
+    body.innerHTML = res.data.length ? res.data.map(function (r) {
+      return '<tr><td><strong>' + esc(r.name) + '</strong><br><small>' + esc(r.slug) + '</small></td><td>' + (r.is_published ? 'Yes' : 'No') + '</td>' +
+        '<td class="row"><button class="btn ghost" type="button" data-svc-toggle="' + esc(r.id) + '" data-on="' + r.is_published + '">' + (r.is_published ? 'Unpublish' : 'Publish') + '</button>' +
+        '<button class="btn danger" type="button" data-svc-del="' + esc(r.id) + '">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="3" class="empty">No services yet.</td></tr>';
+  }
+  document.getElementById('svc-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var m = document.getElementById('m-svc'); clear(m);
+    var name = document.getElementById('sv-name').value.trim();
+    var slug = document.getElementById('sv-slug').value.trim().toLowerCase();
+    var sum = document.getElementById('sv-sum').value.trim();
+    if (name.length < 2) { say(m, 'Please enter a service name.', 'err'); return; }
+    if (!SLUG.test(slug)) { say(m, 'The slug may only contain lowercase letters, digits and hyphens.', 'err'); return; }
+    var btn = document.getElementById('sv-save'); busy(btn, true);
+    var res = await ctx.client.from('services').insert({ name: name, slug: slug, summary: sum || null, is_published: document.getElementById('sv-pub').checked }).select('id');
+    busy(btn, false);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    say(m, 'Service added.', 'ok');
+    this.reset();
+    loadServices();
+  });
+  document.getElementById('svc-body').addEventListener('click', async function (e) {
+    var m = document.getElementById('m-svc');
+    var t = e.target.closest('[data-svc-toggle]');
+    var d = e.target.closest('[data-svc-del]');
+    if (t) {
+      var on = t.getAttribute('data-on') === 'true';
+      var r1 = await ctx.client.from('services').update({ is_published: !on }).eq('id', t.getAttribute('data-svc-toggle')).select('id');
+      if (r1.error || !r1.data || r1.data.length !== 1) { say(m, 'That service could not be updated.', 'err'); return; }
+      say(m, on ? 'Service unpublished.' : 'Service published.', 'ok');
+      loadServices();
+    }
+    if (d && confirm('Delete this service? This cannot be undone.')) {
+      var r2 = await ctx.client.from('services').delete().eq('id', d.getAttribute('data-svc-del')).select('id');
+      if (r2.error || !r2.data || r2.data.length !== 1) { say(m, 'That service could not be deleted.', 'err'); return; }
+      say(m, 'Service deleted.', 'ok');
+      loadServices();
+    }
+  });
+
+  // Portfolio
+  async function loadPortfolio() {
+    var body = document.getElementById('pf-body');
+    body.innerHTML = '<tr><td colspan="3" class="empty">Loading...</td></tr>';
+    var res = await ctx.client.from('portfolio_projects').select('id, title, is_published, sort_order').order('sort_order').limit(200);
+    if (res.error) { body.innerHTML = '<tr><td colspan="3" class="empty">' + esc(A.friendly(res.error)) + '</td></tr>'; return; }
+    body.innerHTML = res.data.length ? res.data.map(function (r) {
+      return '<tr><td><strong>' + esc(r.title) + '</strong></td><td>' + (r.is_published ? 'Yes' : 'No') + '</td>' +
+        '<td class="row"><button class="btn ghost" type="button" data-pf-toggle="' + esc(r.id) + '" data-on="' + r.is_published + '">' + (r.is_published ? 'Unpublish' : 'Publish') + '</button>' +
+        '<button class="btn danger" type="button" data-pf-del="' + esc(r.id) + '">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="3" class="empty">No projects yet.</td></tr>';
+  }
+  document.getElementById('pf-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var m = document.getElementById('m-pf'); clear(m);
+    var title = document.getElementById('pf-title').value.trim();
+    var desc = document.getElementById('pf-desc').value.trim();
+    var img = document.getElementById('pf-img').value.trim();
+    if (title.length < 2) { say(m, 'Please enter a project title.', 'err'); return; }
+    if (img && !IMG.test(img)) { say(m, 'The image must be a file in the images folder, for example images/kitchen2.jpg.', 'err'); return; }
+    var btn = document.getElementById('pf-save'); busy(btn, true);
+    var res = await ctx.client.from('portfolio_projects').insert({ title: title, description: desc || null, image_url: img || null, is_published: document.getElementById('pf-pub').checked }).select('id');
+    busy(btn, false);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    say(m, 'Project added.', 'ok');
+    this.reset();
+    loadPortfolio();
+  });
+  document.getElementById('pf-body').addEventListener('click', async function (e) {
+    var m = document.getElementById('m-pf');
+    var t = e.target.closest('[data-pf-toggle]');
+    var d = e.target.closest('[data-pf-del]');
+    if (t) {
+      var on = t.getAttribute('data-on') === 'true';
+      var r1 = await ctx.client.from('portfolio_projects').update({ is_published: !on }).eq('id', t.getAttribute('data-pf-toggle')).select('id');
+      if (r1.error || !r1.data || r1.data.length !== 1) { say(m, 'That project could not be updated.', 'err'); return; }
+      say(m, on ? 'Project unpublished.' : 'Project published.', 'ok');
+      loadPortfolio();
+    }
+    if (d && confirm('Delete this project? This cannot be undone.')) {
+      var r2 = await ctx.client.from('portfolio_projects').delete().eq('id', d.getAttribute('data-pf-del')).select('id');
+      if (r2.error || !r2.data || r2.data.length !== 1) { say(m, 'That project could not be deleted.', 'err'); return; }
+      say(m, 'Project deleted.', 'ok');
+      loadPortfolio();
+    }
+  });
+
+  // Audit log
+  async function loadAudit() {
+    var m = document.getElementById('m-aud'); say(m, 'Loading...', 'info');
+    var res = await ctx.client.from('admin_audit_logs').select('created_at, action, target_table, target_id').order('created_at', { ascending: false }).limit(200);
+    if (res.error) { say(m, A.friendly(res.error), 'err'); return; }
+    clear(m);
+    document.getElementById('aud-body').innerHTML = res.data.length ? res.data.map(function (r) {
+      return '<tr><td>' + esc(fmt(r.created_at)) + '</td><td>' + esc(r.action) + '</td><td>' + esc(r.target_table) + '</td><td><small>' + esc(r.target_id) + '</small></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">No entries yet.</td></tr>';
+  }
+  document.getElementById('reload-aud').addEventListener('click', loadAudit);
+
+  var loaders = { overview: loadOverview, enquiries: loadEnquiries, contacts: loadContacts, customers: loadCustomers, services: loadServices, portfolio: loadPortfolio, audit: loadAudit };
+
+  GSGuard.guard({ next: 'admin/index.html', adminOnly: true }).then(function (c) {
+    if (!c) return;
+    ctx = c;
+    document.getElementById('app').hidden = false;
+    document.getElementById('who').textContent = 'Signed in as ' + c.session.user.email;
+    showTab('overview');
+  });
+
+  function logout(e) { if (e) e.preventDefault(); GSGuard.signOut(); }
+  document.getElementById('logout').addEventListener('click', logout);
+})();
+</script>
+</body>
+</html>
