@@ -142,8 +142,8 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 
 </style><link rel="stylesheet" href="css/modern-architecture.css">
 </head><body>
-<nav><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
-<button id="bg" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a><li><a href="#interiors">INTERIORS</a><li><a href="services/">SERVICES</a><li><a href="#furniture">FURNITURE</a><li><a href="#studio">DESIGN STUDIO</a><li><a href="#projects">PROJECTS</a><li><a href="#about">ABOUT</a><li><a href="#contact">CONTACT</a><li><a href="auth/login.html">ACCOUNT</a></ul></nav>
+<nav aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
+<button id="bg" type="button" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
 
 <section class="hero gs-hero" id="home" aria-labelledby="hero-h">
   <div class="gs-hero-shade" aria-hidden="true"></div>
@@ -231,7 +231,7 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 <section id="contact"><h2 class="rv">Start your <em>enquiry</em></h2>
 <div style="max-width:560px"><a class="btn f" href="tel:9324355955">CALL 9324355955</a><a class="btn" id="w1" target="_blank" rel="noopener" href="#">WHATSAPP</a>
 <form id="cf" novalidate style="margin-top:20px"><input id="n" placeholder="Your name" aria-label="Your name" autocomplete="name"><input id="p" placeholder="Phone number" aria-label="Phone number" inputmode="tel" autocomplete="tel"><input id="em" type="email" placeholder="Email (optional)" aria-label="Email (optional)" autocomplete="email"><select id="k" aria-label="Service"><option>Furniture enquiry</option><option>Interior enquiry</option><option>Quotation request</option><option>Luxury living rooms</option><option>Modern bedrooms</option><option>TV units</option><option>Modular kitchens</option><option>Designer wardrobes</option><option>Office interiors</option><option>Dining spaces</option></select><textarea id="m" rows="4" placeholder="Tell us about your requirement" aria-label="Your requirement"></textarea><p class="er" id="er" role="alert"></p><p id="ok" role="status" style="color:#9fd6a8;font-size:13px"></p><button class="btn f" type="submit">SEND VIA WHATSAPP</button></form>
-<p class="note">There is no database behind this form. It opens WhatsApp with your message ready to send. To share photos, attach them in the WhatsApp chat.</p></div></section>
+<p class="note">When the online enquiry service is available, your request is submitted to our enquiry system and may receive a reference number. The form then opens WhatsApp with a prepared message. If online saving is unavailable, you can still send the enquiry through WhatsApp. Photos are not uploaded through this form; attach them in the WhatsApp chat.</p></div></section>
 <footer>© 2026 G S ENTERPRISES. All rights reserved. Owner: Mr. Santosh Yadav · <a href="tel:9324355955" style="color:inherit">9324355955</a><br><span style="display:inline-block;margin-top:10px"><a href="tour.html" style="color:inherit">3D Showroom</a> · <a href="privacy-policy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms &amp; Conditions</a> · <a href="cookie-policy.html" style="color:inherit">Cookie Policy</a> · <a href="sitemap.xml" style="color:inherit">Sitemap</a></span><br><span style="font-size:12px">All designs, photographs and content on this site are protected by copyright. Do not reproduce without written permission.</span></footer>
 <a class="wa" id="w2" target="_blank" rel="noopener" href="#">WHATSAPP US</a>
 
@@ -247,7 +247,7 @@ try{location.href=u.deep}catch(x){}
 setTimeout(()=>{removeEventListener('blur',f);if(!gone&&!document.hidden)window.open(u.web,'_blank','noopener')},1800)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(!a)return;e.preventDefault();openWA(new URL(a.href).searchParams.get('text')||'')},true);
 $('#w1').href=$('#w2').href=$('#w3').href=wa('Hello G S ENTERPRISES, I would like to enquire about your services.');
-$('#bg').onclick=()=>{const o=$('#mn').classList.toggle('o');$('#bg').setAttribute('aria-expanded',o)};$('#mn').onclick=()=>$('#mn').classList.remove('o');
+$('#bg').onclick=()=>{const o=$('#mn').classList.toggle('o');$('#bg').setAttribute('aria-expanded',o)};$('#mn').onclick=()=>{ $('#mn').classList.remove('o'); $('#bg').setAttribute('aria-expanded','false'); };
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 addEventListener('scroll',()=>document.documentElement.style.setProperty('--p',scrollY*.25+'px'),{passive:true});
 // collection
