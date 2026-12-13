@@ -71,7 +71,7 @@ function buildRoom(){
  for(var q=0;q<3;q++){areaLight(-6+q*2,2.95,-1.2,0xffe5c4,2.2,7);areaLight(2.5+q*1.8,2.95,-2.5,0xffe8ce,2.1,7);areaLight(2.5+q*1.8,2.95,-11.7,0xffe5ca,2.0,7);}
 }
 buildRoom();
-var loader=new THREE.GLTFLoader(),pickables=[],loadedCount=0,failedCount=0,totalAssets=6;
+var loader=new THREE.GLTFLoader(),pickables=[],loadedCount=0,failedCount=0,totalAssets=8;
 var assetSpecs=[
  {id:'sofa',title:'Beige three-seat sofa',desc:'A detailed upholstered three-seat sofa with fabric cushions and timber legs.',url:'https://cdn.mint.gg/owned-artifacts/d1d3217efc8735f9a2af1183b753145da02687d98370f3b348793dca1dc645bc',pos:[-4.3,0,-3.25],scale:1.45,rot:0},
  {id:'coffee',title:'Marble coffee table',desc:'A round marble-top coffee table with a dark metal base.',url:'https://mint.gg/examples/library-imports/round-marble-coffee-table.glb',pos:[-4.3,0,-5.0],scale:1.0,rot:0},
@@ -79,6 +79,8 @@ var assetSpecs=[
  {id:'kitchen',title:'Modular kitchen cabinet',desc:'A realistic cabinet module with shaker-style doors, drawer, metal handles and a stone counter. Several modules form the kitchen run.',url:'https://cdn.mint.gg/owned-artifacts/4fee1d8ad316fe68c8e2884a360590f4884278db11189fd7e29e669b66a50543',pos:[2.1,0,-6.75],scale:.72,rot:0},
  {id:'bed',title:'Double bed with upholstered headboard',desc:'A double bed with a timber platform, padded channel headboard, pillows and bedding.',url:'https://cdn.mint.gg/owned-artifacts/730c40081716b12f9a7766a5b7a90cb800f14b50db41fa583c8942bf9f780e98',pos:[4.0,0,-12.1],scale:1.28,rot:0},
  {id:'wardrobe',title:'Sliding-door wardrobe',desc:'A full-height wardrobe with wood grain, a contrasting panel and metal sliding tracks.',url:'https://cdn.mint.gg/owned-artifacts/1f22d971cf9c5bb55b55305665bbcd458d3ebb16399f93c171425a04c0e2db40',pos:[7.0,0,-14.65],scale:.95,rot:0}
+ ,{id:'fridge',title:'Stainless-steel double-door refrigerator',desc:'A detailed French-door refrigerator with brushed steel surfaces and a lower freezer drawer.',url:'https://cdn.mint.gg/owned-artifacts/c4de297d8a1675e1ee0ab9d60712b210121e339e2a685880aec1f24ad54df822',pos:[6.95,0,-6.65],scale:1,rot:0}
+ ,{id:'stove',title:'Freestanding kitchen gas range',desc:'A full-size freestanding cooker with cast-iron burner grates, controls and an oven door.',url:'https://cdn.mint.gg/owned-artifacts/2e9d77c6003817d6484fc637cd76914b0d6722f406f8295f8a94d8a862715a81',pos:[5.82,0,-6.65],scale:.72,rot:0}
 ];
 function finishLoad(){
  loadedCount++;detail.textContent='Loaded '+loadedCount+' of '+totalAssets+' detailed furniture models';status.textContent='REAL 3D MODELS · '+loadedCount+'/'+totalAssets+' LOADED';
