@@ -74,7 +74,7 @@ buildRoom();
 var loader=new THREE.GLTFLoader(),pickables=[],loadedCount=0,failedCount=0,totalAssets=6;
 var assetSpecs=[
  {id:'sofa',title:'Beige three-seat sofa',desc:'A detailed upholstered three-seat sofa with fabric cushions and timber legs.',url:'https://cdn.mint.gg/owned-artifacts/d1d3217efc8735f9a2af1183b753145da02687d98370f3b348793dca1dc645bc',pos:[-4.3,0,-3.25],scale:1.45,rot:0},
- {id:'coffee',title:'Marble coffee table',desc:'A round marble-top coffee table with a dark metal base.',url:'https://mint.gg/examples/library-imports/round-marble-coffee-table.glb',pos:[-4.3,0,-.6],scale:1.0,rot:0},
+ {id:'coffee',title:'Marble coffee table',desc:'A round marble-top coffee table with a dark metal base.',url:'https://mint.gg/examples/library-imports/round-marble-coffee-table.glb',pos:[-4.3,0,-5.0],scale:1.0,rot:0},
  {id:'tvunit',title:'TV media console',desc:'A low media console with wood finish, sliding doors and an open equipment shelf.',url:'https://cdn.mint.gg/owned-artifacts/04ed946850f026b85875e0471f30c01166f50aba193f84d3711348cf0841391a',pos:[-4.3,0,-7.05],scale:1.32,rot:0},
  {id:'kitchen',title:'Modular kitchen cabinet',desc:'A realistic cabinet module with shaker-style doors, drawer, metal handles and a stone counter. Several modules form the kitchen run.',url:'https://cdn.mint.gg/owned-artifacts/4fee1d8ad316fe68c8e2884a360590f4884278db11189fd7e29e669b66a50543',pos:[2.1,0,-6.75],scale:.72,rot:0},
  {id:'bed',title:'Double bed with upholstered headboard',desc:'A double bed with a timber platform, padded channel headboard, pillows and bedding.',url:'https://cdn.mint.gg/owned-artifacts/730c40081716b12f9a7766a5b7a90cb800f14b50db41fa583c8942bf9f780e98',pos:[4.0,0,-12.1],scale:1.28,rot:0},
