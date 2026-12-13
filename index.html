@@ -105,25 +105,67 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
  .steps li{grid-template-columns:1fr;gap:8px;position:relative;top:auto}
  .hero{padding-top:130px}
 }
+
+/* G S ENTERPRISES — premium homepage hero banner */
+.gs-hero{
+  min-height:min(900px,100svh);padding:150px 7vw 52px;justify-content:center;align-items:flex-start;
+  background:#171615 url('images/living.jpg') center 48%/cover no-repeat;
+}
+.gs-hero:before{display:none}
+.gs-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,12,.94) 0%,rgba(12,12,12,.82) 38%,rgba(12,12,12,.35) 72%,rgba(12,12,12,.18) 100%),linear-gradient(0deg,rgba(12,12,12,.7),transparent 42%)}
+.gs-hero-inner{position:relative;z-index:2;width:min(100%,1040px);text-align:left}
+.gs-kicker{font:500 12px Oswald,sans-serif;letter-spacing:.25em;color:#d6b18c;margin:0 0 25px}
+.gs-kicker span{padding:0 8px;color:#fff8}
+.gs-main-title{font:500 clamp(54px,10vw,132px)/.88 Oswald,Impact,sans-serif;letter-spacing:-.025em;color:#f5f1e9;margin:0;max-width:900px}
+.gs-main-title em{font:400 .72em/.98 'Cormorant Garamond',Georgia,serif;color:#d7b997;letter-spacing:0;text-transform:none}
+.gs-lead{max-width:540px;color:#e4dfd7;font-size:clamp(15px,1.6vw,18px);margin:25px 0 20px}
+.gs-services{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;max-width:760px}
+.gs-services span{border:1px solid #ffffff45;background:#17161570;color:#f4eee5;padding:8px 11px;font:500 10px Oswald,sans-serif;letter-spacing:.13em;backdrop-filter:blur(8px)}
+.gs-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gs-actions .btn{margin:0}
+.gs-hero-foot{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:35px;padding-top:16px;border-top:1px solid #ffffff45;color:#e4ded4;font-size:12px;letter-spacing:.03em}
+.gs-hero-foot a{color:#e4ded4;text-decoration:none}
+.gs-hero-foot a:hover{color:#d7b997}
+.gs-hero .note{margin-top:15px;color:#d0c8bd;font-size:11px}
+.gs-side-label{position:absolute;right:2.5vw;bottom:52px;writing-mode:vertical-rl;color:#ffffffb0;font:500 10px Oswald,sans-serif;letter-spacing:.25em}
+@media(max-width:700px){
+ .gs-hero{min-height:92svh;padding:126px 6vw 38px;background-position:58% center}
+ .gs-hero-shade{background:linear-gradient(90deg,rgba(12,12,12,.9),rgba(12,12,12,.62)),linear-gradient(0deg,rgba(12,12,12,.72),transparent 70%)}
+ .gs-main-title{font-size:clamp(54px,15vw,88px)}
+ .gs-lead{margin:20px 0 18px}
+ .gs-services{gap:6px}.gs-services span{font-size:9px;padding:7px 8px}
+ .gs-actions{display:grid;grid-template-columns:1fr}.gs-actions .btn{text-align:center;width:100%}
+ .gs-hero-foot{display:grid;gap:8px;margin-top:24px}
+ .gs-side-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){.gs-hero-inner>*{animation:none!important}}
+
 </style><link rel="stylesheet" href="css/modern-architecture.css">
 </head><body>
 <nav><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
 <button id="bg" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a><li><a href="#interiors">INTERIORS</a><li><a href="services/">SERVICES</a><li><a href="#furniture">FURNITURE</a><li><a href="#studio">DESIGN STUDIO</a><li><a href="#projects">PROJECTS</a><li><a href="#about">ABOUT</a><li><a href="#contact">CONTACT</a><li><a href="auth/login.html">ACCOUNT</a></ul></nav>
 
-<section class="hero" id="home" aria-labelledby="hero-h">
-<div class="hero-float" aria-hidden="true">
-<figure class="fl f1"><img src="images/living.jpg" alt="" width="1100" height="619"></figure>
-<figure class="fl f2"><img src="images/kitchen2.jpg" alt="" width="1100" height="619"></figure>
-<figure class="fl f3"><img src="images/wardrobe2.jpg" alt="" width="1100" height="619"></figure>
-</div>
-<div class="hero-in">
-<p class="eyebrow">CRAFTING SPACES. CREATING EXPERIENCES.</p>
-<h1 id="hero-h" class="hero-h1"><span>SPACES</span> <span>THAT</span> <span>INSPIRE.</span></h1>
-<p class="hero-em"><em>Craftsmanship that lasts.</em></p>
-<p class="sub">Custom furniture and complete interior solutions, designed around your lifestyle.</p>
-<div class="hero-btns"><a class="btn f" href="#projects">EXPLORE OUR WORK</a><a class="btn" href="#configurator">DESIGN YOUR SPACE</a><a class="btn" href="immersive-showroom.html">ENTER IMMERSIVE SHOWROOM ↗</a></div>
-<p class="note">Images are concept renders for inspiration, not completed projects.</p>
-</div>
+<section class="hero gs-hero" id="home" aria-labelledby="hero-h">
+  <div class="gs-hero-shade" aria-hidden="true"></div>
+  <div class="gs-hero-inner">
+    <p class="gs-kicker">G S ENTERPRISES <span>•</span> CUSTOM FURNITURE & INTERIORS</p>
+    <h1 id="hero-h" class="gs-main-title">INTERIORS<br><em>MADE FOR</em><br>YOUR LIFE.</h1>
+    <p class="gs-lead">Thoughtfully planned spaces. Custom-crafted furniture. Practical details with a refined finish.</p>
+    <div class="gs-services" aria-label="Our services">
+      <span>MODULAR KITCHENS</span><span>WARDROBES</span><span>TV UNITS</span><span>BEDROOMS</span><span>LIVING ROOMS</span><span>OFFICE INTERIORS</span>
+    </div>
+    <div class="gs-actions">
+      <a class="btn f" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20to%20discuss%20a%20furniture%20or%20interior%20requirement.">GET A QUOTE ON WHATSAPP ↗</a>
+      <a class="btn" href="tel:+919324355955">CALL 93243 55955</a>
+      <a class="btn" href="#interiors">EXPLORE DESIGNS</a>
+    </div>
+    <div class="gs-hero-foot">
+      <span>Serving Nalasopara · Vasai · Virar · Naigaon · Goregaon</span>
+      <a href="mailto:santosh9324355955@gmail.com">santosh9324355955@gmail.com</a>
+    </div>
+    <p class="note">Images are design concepts for inspiration, not a claim of completed projects.</p>
+  </div>
+  <div class="gs-side-label" aria-hidden="true">DESIGNED AROUND YOU — BUILT WITH CARE</div>
 </section>
 <div class="ticker" aria-hidden="true"><div class="track"><span>Luxury living rooms</span><span>Modern bedrooms</span><span>TV units</span><span>Modular kitchens</span><span>Designer wardrobes</span><span>Office interiors</span><span>Dining spaces</span><span>Luxury living rooms</span><span>Modern bedrooms</span><span>TV units</span><span>Modular kitchens</span><span>Designer wardrobes</span><span>Office interiors</span><span>Dining spaces</span></div></div>
 
