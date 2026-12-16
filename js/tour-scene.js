@@ -317,6 +317,12 @@
         box(0.2, 0.5, 0.9, 1.15, 0.45, 1.5, mats.fabric, g, id);
         [[-1, 1.1], [1, 1.1], [-1, 1.9], [1, 1.9]].forEach(function (p) { cyl(0.03, 0.14, p[0] * 0.95, 0.07, p[1], mats.walnut, g, id); });
         contact(2.4, 1.1, 0, 1.5, g);
+        // Upholstered rug, walnut feature wall, vertical fluting and floor lamp.
+        box(3.0,0.025,3.0,0,0.025,2.45,mats.fabricLight,g,id);
+        box(3.15,2.65,0.10,0,1.45,0.16,mats.walnut,g,id);
+        for(var lf=-5;lf<=5;lf++) box(0.035,2.35,0.035,lf*0.28,1.48,0.23,mats.oak,g,id);
+        cyl(0.035,1.9,-1.45,0.95,2.7,mats.metal,g,id);
+        cyl(0.24,0.05,-1.45,1.95,2.7,mats.ivory,g,id);
         box(1.1, 0.06, 0.6, 0, 0.42, 3.0, mats.marble, g, id);
         [[-0.45, 2.75], [0.45, 2.75], [-0.45, 3.25], [0.45, 3.25]].forEach(function (p) { cyl(0.03, 0.38, p[0], 0.2, p[1], mats.walnut, g, id); });
         contact(1.2, 0.7, 0, 3.0, g);
@@ -330,6 +336,12 @@
         box(0.55, 0.45, 0.4, -1.5, 0.23, 0.35, mats.walnut, g, id);
         box(0.55, 0.45, 0.4, 1.5, 0.23, 0.35, mats.walnut, g, id);
         contact(2.6, 2.2, 0, 1.2, g);
+        // Full-width upholstered headboard, fluted walnut panel and bedside pendants.
+        box(2.9,2.25,0.08,0,1.55,0.02,mats.walnut,g,id);
+        box(2.65,1.05,0.08,0,1.75,0.09,mats.fabric,g,id);
+        for(var bf=-5;bf<=5;bf++) box(0.035,1.95,0.035,bf*0.27,1.72,0.16,mats.oak,g,id);
+        box(3.0,0.025,3.0,0,0.025,2.0,mats.fabricLight,g,id);
+        [-1.5,1.5].forEach(function(x){cyl(0.025,0.38,x,2.65,0.1,mats.metal,g,id);cyl(0.14,0.08,x,2.42,0.1,mats.led,g,id);});
       } else if (svc.id === 'tv') {
         // TV wall: walnut slatted panel, lacquered unit with handles, glossy TV
         box(2.6, 0.5, 0.45, 0, 0.25, 0.4, mats.lacquer, g, id);
@@ -337,6 +349,9 @@
         box(1.6, 0.9, 0.05, 0, 1.5, 0.35, mats.tv, g, id);
         for (var h = -1; h <= 1; h += 2) box(0.4, 0.02, 0.02, h * 0.55, 0.48, 0.65, mats.metal, g, id);
         box(0.8, 0.1, 0.12, 0, 0.12, 0.6, mats.charcoal, g, id);
+        // Floating console lighting and a compact soundbar beneath the screen.
+        box(2.5,0.035,0.035,0,0.12,0.72,mats.led,g,id);
+        box(0.9,0.08,0.12,0,0.91,0.43,mats.charcoal,g,id);
         contact(2.7, 0.6, 0, 0.5, g);
       } else if (svc.id === 'kitchen') {
         // Base run with door panels and bar handles, marble top, wall units, island
@@ -349,6 +364,15 @@
         box(3.0, 0.8, 0.35, 0, 2.1, 0.18, mats.oak, g, id);
         box(2.0, 0.9, 0.9, 0, 0.45, 2.2, mats.charcoal, g, id);
         box(2.1, 0.04, 1.0, 0, 0.92, 2.2, mats.marble, g, id);
+        // Sink, mixer tap, induction hob, oven front and integrated tall fridge.
+        box(0.72,0.055,0.42,-0.75,0.97,0.34,mats.charcoal,g,id);
+        box(0.58,0.025,0.30,-0.75,1.005,0.34,mats.metal,g,id);
+        cyl(0.025,0.28,-0.75,1.14,0.13,mats.metal,g,id);
+        box(0.62,0.035,0.42,0.78,0.97,0.34,mats.tv,g,id);
+        box(0.56,0.035,0.035,0.78,1.0,0.57,mats.metal,g,id);
+        box(0.55,0.9,0.045,0.78,0.44,0.64,mats.charcoal,g,id);
+        box(0.5,2.25,0.58,-1.48,1.18,0.30,mats.lacquer,g,id);
+        box(0.035,0.5,0.04,-1.48,1.2,0.62,mats.metal,g,id);
         contact(3.1, 0.7, 0, 0.3, g);
       } else if (svc.id === 'wardrobe') {
         // Carcass, three doors with vertical handles, plinth
