@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const root=document.querySelector('.fg-hero');
 if(root){
- const stage=root.querySelector('.fg-stage'), canvas=root.querySelector('.fg-canvas'), panel=root.querySelector('.fg-panel'), nav=root.querySelector('.fg-navslab');
+ const stage=root.querySelector('.fg-stage'), canvas=stage.querySelector(':scope > .fg-canvas'), panel=root.querySelector('.fg-panel'), nav=root.querySelector('.fg-navslab');
  const paper=root.querySelector('.fg-paper'), defs=root.querySelector('.fg-definitions'), back=root.querySelector('.fg-back');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let renderer,scene,camera,pmrem,group,raycaster,mouse,shards=[],navMesh,hovered=null,raf=0,shattering=false;
@@ -33,13 +33,13 @@ if(root){
  }
  function build(){
   if(!group)return;while(group.children.length){const o=group.children.pop();o.geometry?.dispose();group.remove(o)}
-  shards=[];const r=panel.getBoundingClientRect(),w=r.width,h=r.height,depth=13,scale=w/1730;
+  shards=[];const r=panel.getBoundingClientRect(),sr=stage.getBoundingClientRect(),nr=nav.getBoundingClientRect(),w=r.width,h=r.height,depth=13,scale=w/1730;
   points.forEach((p,i)=>{const g=makeShape(p,w-14*scale,h-14*scale,depth*scale);const m=mat.clone();const mesh=new THREE.Mesh(g,m);mesh.position.z=i*.15;mesh.userData={index:i,baseZ:mesh.position.z,lift:0,rot:0,origin:new THREE.Vector3((p.reduce((a,v)=>a+v[0],0)/p.length-.5)*w,(.5-p.reduce((a,v)=>a+v[1],0)/p.length)*h,0),phase:i*1.3};group.add(mesh);shards.push(mesh)});
-  const ng=makeShape([[0,0],[1,0],[1,1],[0,1]],nav.getBoundingClientRect().width,nav.getBoundingClientRect().height,12*scale);navMesh=new THREE.Mesh(ng,navMat.clone());navMesh.position.set(0,h/2+nav.getBoundingClientRect().height/2+7*scale,0);navMesh.userData={index:-1,baseZ:0,lift:0,rot:0,origin:new THREE.Vector3(0,navMesh.position.y,0)};group.add(navMesh);
+  group.position.y=-(nr.height+7*scale)/2;const ng=makeShape([[0,0],[1,0],[1,1],[0,1]],nr.width,nr.height,12*scale);navMesh=new THREE.Mesh(ng,navMat.clone());navMesh.position.set(0,h/2+nr.height/2+7*scale,0);navMesh.userData={index:-1,baseZ:0,lift:0,rot:0,origin:new THREE.Vector3(0,navMesh.position.y,0)};group.add(navMesh);
  }
- function move(e){const r=panel.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));}
+ function move(e){const r=stage.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));}
  function animate(){
-  raf=requestAnimationFrame(animate);const t=clock.getElapsedTime(),rect=panel.getBoundingClientRect(),nx=pointer.x,ny=pointer.y;
+  raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
   raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects([...shards,navMesh].filter(Boolean),false)[0]?.object||null;hovered=hit;
   const targetX=pointer.x*-.096,targetY=pointer.y*.122;
   group.rotation.y+=(targetX-group.rotation.y)*.055;group.rotation.x+=(targetY-group.rotation.x)*.055;
