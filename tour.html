@@ -74,6 +74,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   <a id="brand" href="index.html">G S <em>ENTERPRISES</em></a>
   <div>
     <a class="btn sm" href="index.html">2D site</a>
+    <a class="btn sm" href="experience.html">Intro</a>
     <button class="btn sm" id="bMenu" aria-expanded="false" aria-controls="menu">Rooms</button>
     <button class="btn sm" id="bTour">Guided tour</button>
   </div>
@@ -255,7 +256,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       var leaf = S.doors && S.doors[roomId];
       if (leaf && !leaf.userData.opened) {
         leaf.userData.opened = true;
-        var from = leaf.rotation.y, to = -1.18, startAt = performance.now();
+        var from = leaf.rotation.y, to = (roomId === 'kitchen' || roomId === 'wardrobe' || roomId === 'office' || roomId === 'custom') ? 1.18 : -1.18, startAt = performance.now();
         function swing(now) {
           var p = Math.min(1, (now - startAt) / 520);
           var e = p * p * (3 - 2 * p);
