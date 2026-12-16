@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const root=document.querySelector('.fg-hero');
 if(root){
- const stage=root.querySelector('.fg-stage'), canvas=stage.querySelector(':scope > .fg-canvas'), panel=root.querySelector('.fg-panel'), nav=root.querySelector('.fg-navslab');
+ const stage=root.querySelector('.fg-stage'), panel=root.querySelector('.fg-panel'), canvas=panel.querySelector(':scope > .fg-canvas'), nav=root.querySelector('.fg-navslab');
  const paper=root.querySelector('.fg-paper'), defs=root.querySelector('.fg-definitions'), back=root.querySelector('.fg-back');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let renderer,scene,camera,pmrem,group,raycaster,mouse,shards=[],navMesh,hovered=null,raf=0,shattering=false;
