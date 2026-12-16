@@ -357,13 +357,13 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       if (!hit) return null;
       var x = Math.max(S.room.minX + RADIUS, Math.min(S.room.maxX - RADIUS, hit.point.x));
       var z = Math.max(S.room.minZ + RADIUS, Math.min(S.room.maxZ - RADIUS, hit.point.z));
-      if (GSTourMath.blocked(x, z, RADIUS, S.obstacles)) return null;
+      if (GSTourMath.circleHitsBox(x, z, RADIUS, S.obstacles)) return null;
       // Do not let a floor-click path cut through room walls or furniture.
       var dx = x - player.x, dz = z - player.z;
       var steps = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / 0.22));
       for (var i = 1; i <= steps; i++) {
         var px = player.x + dx * i / steps, pz = player.z + dz * i / steps;
-        if (GSTourMath.blocked(px, pz, RADIUS, S.obstacles)) return null;
+        if (GSTourMath.circleHitsBox(px, pz, RADIUS, S.obstacles)) return null;
       }
       return { x: x, z: z, yaw: GSTourMath.yawToward(player.x, player.z, x, z) };
     }
