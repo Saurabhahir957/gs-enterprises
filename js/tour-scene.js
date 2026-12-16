@@ -25,6 +25,17 @@
     { id: 'dining', name: 'Dining spaces', text: 'Solid-wood tables, crockery units and bar corners.', free: true, x: -3, z: -7 }
   ];
 
+  var ROOM_NAMES = [
+    { id: 'living', name: 'Sandeep Yadav' },
+    { id: 'bedroom', name: 'Saurabh Yadav' },
+    { id: 'tv', name: 'GIRJA DEVI' },
+    { id: 'kitchen', name: 'SIYARAM YADAV' },
+    { id: 'wardrobe', name: 'SHANTI DEVI' },
+    { id: 'office', name: 'SANJEEV YADAV' },
+    { id: 'dining', name: 'SANTOSH YADAV' },
+    { id: 'custom', name: 'NEELU YADAV' }
+  ];
+
   // ---- Procedural textures (canvas) ----
   function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
@@ -112,7 +123,7 @@
     scene.background = new THREE.Color(0xc9d1d8);
     scene.fog = new THREE.Fog(0xc9d1d8, 30, 70);
 
-    var obstacles = [], hotspots = [];
+    var obstacles = [], hotspots = [], doors = {};
     var world = new THREE.Group();
     scene.add(world);
 
@@ -273,6 +284,28 @@
     add(frame, null, 'gallery');
     obstacleFromBox(pedestal);
 
+    // Branded interior doors: each family name is a clickable door plaque.
+    function addLocalDoor(parent, id, person, x) {
+      var frameMat = mats.walnut;
+      var frame = new THREE.Group();
+      frame.position.set(x, 0, 0.18);
+      // Door frame and a hinged leaf. The leaf swings open when selected.
+      box(0.10, 2.55, 0.14, -0.42, 1.275, 0, frameMat, frame);
+      box(0.10, 2.55, 0.14, 0.42, 1.275, 0, frameMat, frame);
+      box(0.94, 0.12, 0.14, 0, 2.55, 0, frameMat, frame);
+      var leaf = new THREE.Group();
+      leaf.position.set(-0.37, 0, 0.04);
+      box(0.72, 2.38, 0.07, 0.36, 1.19, 0, mats.oak, leaf, 'door:' + id);
+      box(0.025, 0.42, 0.045, 0.64, 1.2, 0.055, mats.metal, leaf, 'door:' + id);
+      frame.add(leaf);
+      var plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.34),
+        new THREE.MeshStandardMaterial({ map: labelTexture(THREE, person, 'G S ENTERPRISES', '#171719', '#f1ece2'), roughness: 0.5 }));
+      plaque.position.set(x, 2.82, 0.27);
+      add(plaque, parent, 'door:' + id);
+      parent.add(frame);
+      doors[id] = leaf;
+    }
+
     // ---- Service bays: built in local coordinates (wall at z = 0, room at +z) ----
     function bay(svc) {
       var g = new THREE.Group();
@@ -282,6 +315,8 @@
         new THREE.MeshStandardMaterial({ map: labelTexture(THREE, svc.name.toUpperCase(), '', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
       lbl.position.set(0, 2.9, 0.1);
       add(lbl, g, id);
+      var roomName = ROOM_NAMES.filter(function (n) { return n.id === id; })[0];
+      if (roomName) addLocalDoor(g, id, roomName.name, 1.45);
 
       if (svc.id === 'living') {
         // Sofa: body, cushions, back cushions, legs; coffee table with a marble top
@@ -370,6 +405,10 @@
         });
         contact(2.5, 1.5, 0, 0, dg);
         world.add(dg);
+        // Dining suite entry door and the seventh family nameplate.
+        addLocalDoor(world, 'dining', 'SANTOSH YADAV', -4.7);
+        doors.dining.position.set(-5.07, 0, -8.82);
+        doors.dining.parent.position.set(-4.7, 0, -9.0);
         dg.updateMatrixWorld(true);
         var dBox = new THREE.Box3().setFromObject(dg);
         obstacles.push({ minX: dBox.min.x, maxX: dBox.max.x, minZ: dBox.min.z, maxZ: dBox.max.z });
@@ -385,6 +424,35 @@
       obstacles.push({ minX: b2.min.x, maxX: b2.max.x, minZ: b2.min.z, maxZ: b2.max.z });
     });
 
+    // ---- Custom furniture room: wardrobe, shoe cabinet and display shelving ----
+    var customX = 4.8, customZ = -8.8;
+    box(2.2, 1.05, 0.55, customX, 0.52, customZ, mats.walnut, null, 'custom');
+    box(2.24, 0.06, 0.6, customX, 1.08, customZ, mats.marble, null, 'custom');
+    box(1.0, 2.35, 0.62, customX - 0.55, 1.18, customZ - 0.55, mats.oak, null, 'custom');
+    box(0.92, 0.04, 0.68, customX - 0.55, 2.0, customZ - 0.55, mats.walnut, null, 'custom');
+    box(0.92, 0.04, 0.68, customX - 0.55, 1.35, customZ - 0.55, mats.walnut, null, 'custom');
+    var customPlaque = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.46),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'CUSTOM FURNITURE', 'WARDROBES · STORAGE · BESPOKE', '#1e1d1b', '#e4b98a'), roughness: 0.55 }));
+    customPlaque.position.set(customX, 2.45, customZ - 0.2);
+    add(customPlaque, null, 'custom');
+    // Eighth door on the rear feature wall.
+    var customDoor = new THREE.Group();
+    customDoor.position.set(6.2, 0, -11.9);
+    box(0.12, 2.65, 0.16, -0.58, 1.32, 0, mats.walnut, customDoor);
+    box(0.12, 2.65, 0.16, 0.58, 1.32, 0, mats.walnut, customDoor);
+    box(1.28, 0.12, 0.16, 0, 2.65, 0, mats.walnut, customDoor);
+    var customLeaf = new THREE.Group();
+    customLeaf.position.set(-0.52, 0, 0.06);
+    box(1.0, 2.5, 0.07, 0.5, 1.25, 0, mats.oak, customLeaf, 'door:custom');
+    box(0.025, 0.42, 0.04, 0.88, 1.2, 0.05, mats.metal, customLeaf, 'door:custom');
+    customDoor.add(customLeaf);
+    world.add(customDoor);
+    doors.custom = customLeaf;
+    var customName = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.34),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'NEELU YADAV', 'G S ENTERPRISES', '#171719', '#f1ece2'), roughness: 0.5 }));
+    customName.position.set(6.2, 2.92, -11.78);
+    add(customName, null, 'door:custom');
+
     // ---- Teleport markers (floor discs) and where the camera stands for each ----
     var markers = [
       { id: 'entrance', label: 'Entrance', x: 0, z: 4.6, look: [0, 0] },
@@ -397,7 +465,8 @@
       { id: 'wardrobe', label: 'Designer wardrobes', x: 6.2, z: -5.5, look: [10, -5.5] },
       { id: 'office', label: 'Office interiors', x: 6.2, z: -9.5, look: [10, -9.5] },
       { id: 'dining', label: 'Dining spaces', x: -3, z: -3.6, look: [-3, -7] },
-      { id: 'gallery', label: 'Project gallery', x: 0.5, z: -3.2, look: [3, -5.5] }
+      { id: 'gallery', label: 'Project gallery', x: 0.5, z: -3.2, look: [3, -5.5] },
+      { id: 'custom', label: 'Custom furniture studio', x: 4.8, z: -6.5, look: [4.8, -8.8] }
     ];
     var discGeo = new THREE.CircleGeometry(0.4, 32);
     markers.forEach(function (m, i) {
@@ -433,7 +502,7 @@
 
     var spawn = markers[0];
     return {
-      scene: scene, obstacles: obstacles, hotspots: hotspots, markers: markers, room: ROOM,
+      scene: scene, obstacles: obstacles, hotspots: hotspots, markers: markers, room: ROOM, floor: floor, doors: doors,
       spawn: { x: spawn.x, z: spawn.z, yaw: spawn.yaw },
       intro: { from: { x: 0, z: 14, yaw: 0 }, to: { x: spawn.x, z: spawn.z, yaw: spawn.yaw }, seconds: 4 },
       keyLight: key
