@@ -16,13 +16,14 @@
 
   // Same wording as the service cards on index.html.
   var SERVICES = [
-    { id: 'living', name: 'Luxury living rooms', text: 'Feature walls, fluted panels and layered lighting.', wall: 'west', z: -1 },
-    { id: 'bedroom', name: 'Modern bedrooms', text: 'Upholstered headboards, concealed storage, warm light.', wall: 'west', z: -5.5 },
-    { id: 'tv', name: 'TV units', text: 'Wall panels with integrated cable management.', wall: 'west', z: -9.5 },
-    { id: 'kitchen', name: 'Modular kitchens', text: 'Precision-built carcasses, soft-close hardware.', wall: 'east', z: -1 },
-    { id: 'wardrobe', name: 'Designer wardrobes', text: 'Floor-to-ceiling, fitted to your room and routine.', wall: 'east', z: -5.5 },
-    { id: 'office', name: 'Office interiors', text: 'Workstations, cabinets and reception counters.', wall: 'east', z: -9.5 },
-    { id: 'dining', name: 'Dining spaces', text: 'Solid-wood tables, crockery units and bar corners.', free: true, x: -3, z: -7 }
+    { id: 'living', name: 'Luxury living room', text: 'Feature walls, fluted panels, sofa and layered lighting.', wall: 'west', z: 3.5 },
+    { id: 'bedroom', name: 'Master bedroom', text: 'Upholstered bed, headboard feature, bedside tables and warm light.', wall: 'west', z: -1 },
+    { id: 'tv', name: 'TV unit room', text: 'Walnut media wall, fluted panels and integrated storage.', wall: 'west', z: -5.5 },
+    { id: 'dining', name: 'Dining room', text: 'Custom dining table, upholstered chairs and crockery storage.', wall: 'west', z: -10 },
+    { id: 'kitchen', name: 'Modular kitchen', text: 'Full-height cabinets, countertop, sink, hob and storage.', wall: 'east', z: 3.5 },
+    { id: 'wardrobe', name: 'Walk-in wardrobe', text: 'Floor-to-ceiling wardrobes, dressing mirror and fitted storage.', wall: 'east', z: -1 },
+    { id: 'office', name: 'Study and office', text: 'Workstation, shelving, desk and storage cabinetry.', wall: 'east', z: -5.5 },
+    { id: 'custom', name: 'Custom furniture studio', text: 'Made-to-measure furniture, shoe storage and bespoke cabinets.', wall: 'east', z: -10 }
   ];
 
   var ROOM_NAMES = [
@@ -249,22 +250,22 @@
     sign.position.set(0, 3.4, 7.66);
     add(sign, null, 'logo');
 
-    // ---- Reception and quotation desks ----
-    var recDesk = box(2.6, 1.0, 0.8, -6.5, 0.5, 2.5, mats.walnut, null, 'reception');
-    box(2.66, 0.05, 0.9, -6.5, 1.02, 2.5, mats.marble, null, 'reception');
-    contact(2.7, 1.0, -6.5, 2.5);
-    var recCard = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'RECEPTION', 'Tap for contact details', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
-    recCard.position.set(-6.5, 1.5, 2.95);
+    // ---- Reception and quotation desks in the central entrance lobby ----
+    var recDesk = box(1.55, 1.0, 0.72, -1.08, 0.5, 2.25, mats.walnut, null, 'reception');
+    box(1.62, 0.05, 0.82, -1.08, 1.02, 2.25, mats.marble, null, 'reception');
+    contact(1.65, 0.9, -1.08, 2.25);
+    var recCard = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.48),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'RECEPTION', 'G S ENTERPRISES', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+    recCard.position.set(-1.08, 1.48, 2.64);
     add(recCard, null, 'reception');
     obstacleFromBox(recDesk);
 
-    var quoteDesk = box(2.4, 1.0, 0.8, 6.5, 0.5, 2.5, mats.oak, null, 'quote');
-    box(2.46, 0.05, 0.9, 6.5, 1.02, 2.5, mats.marble, null, 'quote');
-    contact(2.5, 1.0, 6.5, 2.5);
-    var quoteCard = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'QUOTATION DESK', 'Tap to send an enquiry', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
-    quoteCard.position.set(6.5, 1.5, 2.95);
+    var quoteDesk = box(1.55, 1.0, 0.72, 1.08, 0.5, 2.25, mats.oak, null, 'quote');
+    box(1.62, 0.05, 0.82, 1.08, 1.02, 2.25, mats.marble, null, 'quote');
+    contact(1.65, 0.9, 1.08, 2.25);
+    var quoteCard = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.48),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'QUOTATION', 'TAP TO ENQUIRE', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
+    quoteCard.position.set(1.08, 1.48, 2.64);
     add(quoteCard, null, 'quote');
     obstacleFromBox(quoteDesk);
 
@@ -290,28 +291,6 @@
     add(frame, null, 'gallery');
     obstacleFromBox(pedestal);
 
-    // Branded interior doors: each family name is a clickable door plaque.
-    function addLocalDoor(parent, id, person, x, z) {
-      var frameMat = mats.walnut;
-      var frame = new THREE.Group();
-      frame.position.set(x, 0, z == null ? 0.18 : z);
-      // Door frame and a hinged leaf. The leaf swings open when selected.
-      box(0.10, 2.55, 0.14, -0.42, 1.275, 0, frameMat, frame);
-      box(0.10, 2.55, 0.14, 0.42, 1.275, 0, frameMat, frame);
-      box(0.94, 0.12, 0.14, 0, 2.55, 0, frameMat, frame);
-      var leaf = new THREE.Group();
-      leaf.position.set(-0.37, 0, 0.04);
-      box(0.72, 2.38, 0.07, 0.36, 1.19, 0, mats.oak, leaf, 'door:' + id);
-      box(0.025, 0.42, 0.045, 0.64, 1.2, 0.055, mats.metal, leaf, 'door:' + id);
-      frame.add(leaf);
-      var plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.34),
-        new THREE.MeshStandardMaterial({ map: labelTexture(THREE, person, 'G S ENTERPRISES', '#171719', '#f1ece2'), roughness: 0.5 }));
-      plaque.position.set(x, 2.82, (z == null ? 0.18 : z) + 0.09);
-      add(plaque, parent, 'door:' + id);
-      parent.add(frame);
-      doors[id] = leaf;
-    }
-
     // ---- Service bays: built in local coordinates (wall at z = 0, room at +z) ----
     function bay(svc) {
       var g = new THREE.Group();
@@ -320,10 +299,14 @@
       var lbl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55),
         new THREE.MeshStandardMaterial({ map: labelTexture(THREE, svc.name.toUpperCase(), '', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
       lbl.position.set(0, 2.9, 0.1);
-      add(lbl, g, id);
       var roomName = ROOM_NAMES.filter(function (n) { return n.id === id; })[0];
-      if (roomName) addLocalDoor(g, id, roomName.name, 1.45);
-
+      if (roomName) {
+        var brandedRoomPlaque = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.42),
+          new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'G S ENTERPRISES', roomName.name, '#171719', '#f1ece2'), roughness: 0.55 }));
+        brandedRoomPlaque.position.set(0, 2.35, 0.12);
+        add(brandedRoomPlaque, g, id);
+      }
+      add(lbl, g, id);
       if (svc.id === 'living') {
         // Sofa: body, cushions, back cushions, legs; coffee table with a marble top
         box(2.2, 0.32, 0.9, 0, 0.3, 1.5, mats.fabric, g, id);
@@ -376,6 +359,28 @@
           box(0.03, 0.5, 0.03, d * 1.0 + (d < 0 ? 0.35 : -0.35), 1.35, 0.66, mats.metal, g, id);
         }
         contact(3.1, 0.7, 0, 0.3, g);
+      } else if (svc.id === 'dining') {
+        // Dedicated dining room with a six-seat walnut dining set and crockery cabinet.
+        box(2.5, 0.08, 1.15, 0, 0.78, 1.45, mats.walnut, g, id);
+        [[-1.0,0.85],[-1.0,2.05],[1.0,0.85],[1.0,2.05]].forEach(function(p){
+          box(0.55,0.08,0.52,p[0],0.48,p[1],mats.fabricLight,g,id);
+          box(0.55,0.55,0.08,p[0],0.78,p[1]+0.28,mats.oak,g,id);
+          cyl(0.035,0.42,p[0],0.21,p[1],mats.walnut,g,id);
+        });
+        box(2.2,1.9,0.5,0,0.95,0.38,mats.walnut,g,id);
+        box(2.0,0.08,0.54,0,1.75,0.65,mats.marble,g,id);
+        contact(2.7,1.5,0,1.45,g);
+      } else if (svc.id === 'custom') {
+        // Bespoke storage room: full-height wardrobe, shoe cabinet and floating shelves.
+        box(2.8,2.65,0.62,0,1.38,0.35,mats.walnut,g,id);
+        for(var cd=-1;cd<=1;cd++){
+          box(0.88,2.48,0.035,cd*0.92,1.38,0.69,mats.oak,g,id);
+          box(0.025,0.55,0.04,cd*0.92+(cd<0?0.32:-0.32),1.38,0.72,mats.metal,g,id);
+        }
+        box(2.8,0.72,0.55,0,0.36,2.0,mats.lacquer,g,id);
+        box(2.9,0.05,0.62,0,0.75,2.0,mats.marble,g,id);
+        box(2.2,0.08,0.3,0,2.35,0.12,mats.oak,g,id);
+        contact(3.0,2.6,0,1.2,g);
       } else if (svc.id === 'office') {
         // Desk with metal legs, monitor, chair
         box(2.0, 0.05, 0.8, 0, 0.75, 0.9, mats.oak, g, id);
@@ -428,49 +433,64 @@
       obstacles.push({ minX: b2.min.x, maxX: b2.max.x, minZ: b2.min.z, maxZ: b2.max.z });
     });
 
-    // ---- Custom furniture room: wardrobe, shoe cabinet and display shelving ----
-    var customX = 4.8, customZ = -8.8;
-    box(2.2, 1.05, 0.55, customX, 0.52, customZ, mats.walnut, null, 'custom');
-    box(2.24, 0.06, 0.6, customX, 1.08, customZ, mats.marble, null, 'custom');
-    box(1.0, 2.35, 0.62, customX - 0.55, 1.18, customZ - 0.55, mats.oak, null, 'custom');
-    box(0.92, 0.04, 0.68, customX - 0.55, 2.0, customZ - 0.55, mats.walnut, null, 'custom');
-    box(0.92, 0.04, 0.68, customX - 0.55, 1.35, customZ - 0.55, mats.walnut, null, 'custom');
-    var customPlaque = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.46),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'CUSTOM FURNITURE', 'WARDROBES · STORAGE · BESPOKE', '#1e1d1b', '#e4b98a'), roughness: 0.55 }));
-    customPlaque.position.set(customX, 2.45, customZ - 0.2);
-    add(customPlaque, null, 'custom');
-    // Eighth door on the rear feature wall.
-    var customDoor = new THREE.Group();
-    customDoor.position.set(6.2, 0, -11.9);
-    box(0.12, 2.65, 0.16, -0.58, 1.32, 0, mats.walnut, customDoor);
-    box(0.12, 2.65, 0.16, 0.58, 1.32, 0, mats.walnut, customDoor);
-    box(1.28, 0.12, 0.16, 0, 2.65, 0, mats.walnut, customDoor);
-    var customLeaf = new THREE.Group();
-    customLeaf.position.set(-0.52, 0, 0.06);
-    box(1.0, 2.5, 0.07, 0.5, 1.25, 0, mats.oak, customLeaf, 'door:custom');
-    box(0.025, 0.42, 0.04, 0.88, 1.2, 0.05, mats.metal, customLeaf, 'door:custom');
-    customDoor.add(customLeaf);
-    world.add(customDoor);
-    doors.custom = customLeaf;
-    var customName = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.34),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'NEELU YADAV', 'G S ENTERPRISES', '#171719', '#f1ece2'), roughness: 0.5 }));
-    customName.position.set(6.2, 2.92, -11.78);
-    add(customName, null, 'door:custom');
+    // ---- Central corridor partitions: eight separate furnished rooms ----
+    function buildRoomPartition(side, rooms) {
+      var wallX = side === 'west' ? -2.15 : 2.15;
+      var half = 0.78, openings = rooms.map(function(r){return r.z;}).sort(function(a,b){return a-b;});
+      var cursor = ROOM.minZ;
+      openings.forEach(function(center){
+        var start = center-half;
+        if(start>cursor){
+          var len=start-cursor;
+          var wall=box(0.22,WALL_H,len,wallX,WALL_H/2,(cursor+start)/2,mats.plaster);
+          obstacleFromBox(wall);
+        }
+        cursor=center+half;
+      });
+      if(cursor<ROOM.maxZ){
+        var tail=box(0.22,WALL_H,ROOM.maxZ-cursor,wallX,WALL_H/2,(cursor+ROOM.maxZ)/2,mats.plaster);
+        obstacleFromBox(tail);
+      }
+      rooms.forEach(function(r){
+        box(0.24,2.62,0.12,wallX,1.31,r.z-half,mats.walnut);
+        box(0.24,2.62,0.12,wallX,1.31,r.z+half,mats.walnut);
+        box(0.24,0.14,1.68,wallX,2.62,r.z,mats.walnut);
+        var leaf=new THREE.Group();
+        leaf.position.set(wallX,0,r.z-half);
+        box(0.10,2.48,1.56,0,1.24,0.78,mats.oak,leaf,'door:'+r.id);
+        box(0.035,0.48,0.045,side==='west'?0.08:-0.08,1.25,1.34,mats.metal,leaf,'door:'+r.id);
+        world.add(leaf); doors[r.id]=leaf;
+        var person=ROOM_NAMES.filter(function(n){return n.id===r.id;})[0];
+        if(person){
+          var plaque=new THREE.Mesh(new THREE.PlaneGeometry(1.72,0.42),
+            new THREE.MeshStandardMaterial({map:labelTexture(THREE,person.name,'G S ENTERPRISES','#171719','#f1ece2'),roughness:0.5}));
+          plaque.position.set(wallX+(side==='west'?0.18:-0.18),2.92,r.z);
+          plaque.rotation.y=side==='west'?Math.PI/2:-Math.PI/2;
+          add(plaque,null,'door:'+r.id);
+        }
+      });
+    }
+    buildRoomPartition('west',[
+      {id:'living',z:3.5},{id:'bedroom',z:-1},{id:'tv',z:-5.5},{id:'dining',z:-10}
+    ]);
+    buildRoomPartition('east',[
+      {id:'kitchen',z:3.5},{id:'wardrobe',z:-1},{id:'office',z:-5.5},{id:'custom',z:-10}
+    ]);
 
     // ---- Teleport markers (floor discs) and where the camera stands for each ----
     var markers = [
       { id: 'entrance', label: 'Entrance', x: 0, z: 4.6, look: [0, 0] },
       { id: 'reception', label: 'Reception', x: -4.2, z: 3.6, look: [-6.5, 2.5] },
       { id: 'quote', label: 'Quotation desk', x: 4.2, z: 3.6, look: [6.5, 2.5] },
-      { id: 'living', label: 'Luxury living rooms', x: -6.2, z: -1, look: [-10, -1] },
-      { id: 'bedroom', label: 'Modern bedrooms', x: -6.2, z: -5.5, look: [-10, -5.5] },
-      { id: 'tv', label: 'TV units', x: -6.2, z: -9.5, look: [-10, -9.5] },
-      { id: 'kitchen', label: 'Modular kitchens', x: 6.2, z: -1, look: [10, -1] },
-      { id: 'wardrobe', label: 'Designer wardrobes', x: 6.2, z: -5.5, look: [10, -5.5] },
-      { id: 'office', label: 'Office interiors', x: 6.2, z: -9.5, look: [10, -9.5] },
-      { id: 'dining', label: 'Dining spaces', x: -3, z: -3.6, look: [-3, -7] },
-      { id: 'gallery', label: 'Project gallery', x: 0.5, z: -3.2, look: [3, -5.5] },
-      { id: 'custom', label: 'Custom furniture studio', x: 4.8, z: -6.5, look: [4.8, -8.8] }
+      { id: 'living', label: 'Living room · Sandeep Yadav', x: -5.6, z: 3.5, look: [-10, 3.5] },
+      { id: 'bedroom', label: 'Bedroom · Saurabh Yadav', x: -5.6, z: -1, look: [-10, -1] },
+      { id: 'tv', label: 'TV unit room · GIRJA DEVI', x: -5.6, z: -5.5, look: [-10, -5.5] },
+      { id: 'dining', label: 'Dining room · SANTOSH YADAV', x: -5.6, z: -10, look: [-10, -10] },
+      { id: 'kitchen', label: 'Kitchen · SIYARAM YADAV', x: 5.6, z: 3.5, look: [10, 3.5] },
+      { id: 'wardrobe', label: 'Wardrobe · SHANTI DEVI', x: 5.6, z: -1, look: [10, -1] },
+      { id: 'office', label: 'Study · SANJEEV YADAV', x: 5.6, z: -5.5, look: [10, -5.5] },
+      { id: 'custom', label: 'Custom furniture · NEELU YADAV', x: 5.6, z: -10, look: [10, -10] },
+      { id: 'gallery', label: 'Project gallery', x: 0, z: -9.4, look: [0, -11.8] }
     ];
     var discGeo = new THREE.CircleGeometry(0.4, 32);
     markers.forEach(function (m, i) {
