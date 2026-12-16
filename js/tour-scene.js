@@ -401,32 +401,6 @@
     }
 
     SERVICES.forEach(function (svc) {
-      if (svc.free) {
-        // Dining set: freestanding, built in world space
-        var dg = new THREE.Group();
-        dg.position.set(svc.x, 0, svc.z);
-        box(2.4, 0.05, 1.0, 0, 0.76, 0, mats.walnut, dg, svc.id);
-        [[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].forEach(function (p) {
-          cyl(0.035, 0.72, p[0] * 1.05, 0.38, p[1], mats.walnut, dg, svc.id);
-        });
-        [-0.8, 0.8].forEach(function (x) {
-          box(0.45, 0.06, 0.45, x, 0.45, -0.85, mats.fabricLight, dg, svc.id);
-          box(0.45, 0.45, 0.05, x, 0.7, -1.05, mats.oak, dg, svc.id);
-          box(0.45, 0.45, 0.45, x, 0.25, 0.85, mats.oak, dg, svc.id);
-        });
-        contact(2.5, 1.5, 0, 0, dg);
-        world.add(dg);
-        // Dining suite entry door and the seventh family nameplate.
-        addLocalDoor(world, 'dining', 'SANTOSH YADAV', -4.7, -9.0);
-        dg.updateMatrixWorld(true);
-        var dBox = new THREE.Box3().setFromObject(dg);
-        obstacles.push({ minX: dBox.min.x, maxX: dBox.max.x, minZ: dBox.min.z, maxZ: dBox.max.z });
-        var dLabel = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.5),
-          new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'DINING SPACES', '', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
-        dLabel.position.set(svc.x, 2.2, -11.8);
-        add(dLabel, null, svc.id);
-        return;
-      }
       var g2 = bay(svc);
       g2.updateMatrixWorld(true);
       var b2 = new THREE.Box3().setFromObject(g2);
