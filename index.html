@@ -141,32 +141,45 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 @media(prefers-reduced-motion:reduce){.gs-hero-inner>*{animation:none!important}}
 
 </style><link rel="stylesheet" href="css/modern-architecture.css">
-</head><body>
+<link rel="stylesheet" href="css/gs-glass-hero.css">\n<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>\n</head><body>
 <nav aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
 <button id="bg" type="button" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
 
-<section class="hero gs-hero" id="home" aria-labelledby="hero-h">
-  <div class="gs-hero-shade" aria-hidden="true"></div>
-  <div class="gs-hero-inner">
-    <p class="gs-kicker">G S ENTERPRISES <span>•</span> CUSTOM FURNITURE & INTERIORS</p>
-    <h1 id="hero-h" class="gs-main-title">INTERIORS<br><em>MADE FOR</em><br>YOUR LIFE.</h1>
-    <p class="gs-lead">Thoughtfully planned spaces. Custom-crafted furniture. Practical details with a refined finish.</p>
-    <div class="gs-services" aria-label="Our services">
-      <span>MODULAR KITCHENS</span><span>WARDROBES</span><span>TV UNITS</span><span>BEDROOMS</span><span>LIVING ROOMS</span><span>OFFICE INTERIORS</span>
-    </div>
-    <div class="gs-actions">
-      <a class="btn f" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20to%20discuss%20a%20furniture%20or%20interior%20requirement.">GET A QUOTE ON WHATSAPP ↗</a>
-      <a class="btn" href="tel:+919324355955">CALL 93243 55955</a>
-      <a class="btn" href="#interiors">EXPLORE DESIGNS</a>
-      <a class="btn" href="tour.html" aria-label="Start the interactive 3D showroom walk-through">WALK THROUGH 3D SHOWROOM ↗</a>
-    </div>
-    <div class="gs-hero-foot">
-      <span>Serving Nalasopara · Vasai · Virar · Naigaon · Goregaon</span>
-      <a href="mailto:santosh9324355955@gmail.com">santosh9324355955@gmail.com</a>
-    </div>
-    <p class="note">Images are design concepts for inspiration, not a claim of completed projects.</p>
+<section class="fg-hero" id="home" aria-labelledby="hero-h">
+ <div class="fg-stage">
+  <div class="fg-navslab">
+   <canvas class="fg-canvas" aria-hidden="true"></canvas>
+   <div class="fg-nav-content">
+    <a class="fg-brand" href="#home"><span class="fg-mark">GS</span> G S ENTERPRISES</a>
+    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html">3D Showroom</a></div>
+    <a class="fg-signin" href="auth/login.html">Sign in</a>
+   </div>
   </div>
-  <div class="gs-side-label" aria-hidden="true">DESIGNED AROUND YOU — BUILT WITH CARE</div>
+  <div class="fg-panel">
+   <canvas class="fg-canvas" aria-hidden="true"></canvas>
+   <div class="fg-copy">
+    <p class="fg-eyebrow">CUSTOM CARPENTRY · FURNITURE · INTERIOR WORK</p>
+    <h1 id="hero-h" class="fg-title"><span>Spaces made</span><span>to feel like</span><span>yours.</span></h1>
+    <p class="fg-lead">Thoughtfully planned interiors, custom-crafted furniture and precise installation — shaped around the way you live and work.</p>
+    <div class="fg-actions">
+     <a class="fg-open" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20a%20custom%20interior%20or%20furniture%20quotation.">Request a quote ↗</a>
+     <a class="fg-paper" href="#definitions">Read our approach →</a>
+    </div>
+    <div class="fg-foot"><span>© G S ENTERPRISES · NALASOPARA, VASAI, VIRAR & NAIGAON</span><span>CARPENTRY · CUSTOM FURNITURE · INTERIORS</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="fg-definitions" id="definitions" aria-label="Our material approach">
+ <a class="fg-back" href="#home">← Back</a>
+ <div class="fg-def-column">
+  <h2>Good interiors, in five principles.</h2>
+  <p><strong>Planning —</strong> Every space begins with how it needs to work, who uses it and what matters most.</p>
+  <p><strong>Materials —</strong> Wood, laminates, glass, stone and hardware are selected to suit the design, use and budget.</p>
+  <p><strong>Craft —</strong> Accurate measurements, considered detailing and careful carpentry bring the design together.</p>
+  <p><strong>Installation —</strong> Furniture and interior elements are fitted with attention to alignment, finish and function.</p>
+  <p><strong>Finish —</strong> The final result should feel cohesive, practical and made for everyday living.</p>
+ </div>
 </section>
 <div class="ticker" aria-hidden="true"><div class="track"><span>Luxury living rooms</span><span>Modern bedrooms</span><span>TV units</span><span>Modular kitchens</span><span>Designer wardrobes</span><span>Office interiors</span><span>Dining spaces</span><span>Luxury living rooms</span><span>Modern bedrooms</span><span>TV units</span><span>Modular kitchens</span><span>Designer wardrobes</span><span>Office interiors</span><span>Dining spaces</span></div></div>
 
@@ -360,5 +373,5 @@ lp();bd();rz();bs();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/gs-auth.js"></script>
+<script src="js/gs-auth.js"></script>\n<script type="module" src="js/gs-glass-hero.js"></script>
 </body></html>
