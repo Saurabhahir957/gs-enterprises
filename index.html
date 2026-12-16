@@ -141,7 +141,8 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 @media(prefers-reduced-motion:reduce){.gs-hero-inner>*{animation:none!important}}
 
 </style><link rel="stylesheet" href="css/modern-architecture.css">
-<link rel="stylesheet" href="css/gs-glass-hero.css">\n<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>\n</head><body>
+<link rel="stylesheet" href="css/gs-glass-hero.css">\n<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>\n  <link rel="stylesheet" href="css/gs-cta-footer.css">
+</head><body>
 <nav aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
 <button id="bg" type="button" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
 
@@ -239,14 +240,66 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 <details><summary>How do I start?</summary><p>Send your requirement on WhatsApp to 9324355955, or use the enquiry form below. You can attach room photos in the WhatsApp chat.</p></details>
 </div></section>
 
-<section class="cta rv" aria-label="Start your enquiry"><p class="dsp">Ready to plan your space?</p>
-<a class="btn f" id="w3" target="_blank" rel="noopener" href="#">WHATSAPP 9324355955</a><a class="btn" href="tel:9324355955">CALL NOW</a><a class="btn" href="#contact">SEND AN ENQUIRY</a></section>
+<section class="gs-contact-cta rv" aria-labelledby="gs-cta-title">
+  <div class="gs-cta-glow" aria-hidden="true"></div>
+  <div class="gs-cta-content">
+    <p class="gs-cta-eyebrow">G S ENTERPRISES · CUSTOM CARPENTRY & INTERIORS</p>
+    <h2 id="gs-cta-title">Let’s shape a space<br><em>that feels like yours.</em></h2>
+    <p class="gs-cta-copy">From custom furniture to complete interior work, let’s plan something made around your space, style and everyday needs.</p>
+    <div class="gs-cta-actions">
+      <a class="gs-cta-primary" target="_blank" rel="noopener" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20to%20discuss%20a%20custom%20furniture%20or%20interior%20project.">Discuss your project <span aria-hidden="true">↗</span></a>
+      <a class="gs-cta-secondary" href="tel:+919324355955">Call 93243 55955</a>
+    </div>
+    <p class="gs-cta-note">Serving Nalasopara · Vasai · Virar · Naigaon</p>
+  </div>
+  <div class="gs-cta-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
 
 <section id="contact"><h2 class="rv">Start your <em>enquiry</em></h2>
 <div style="max-width:560px"><a class="btn f" href="tel:9324355955">CALL 9324355955</a><a class="btn" id="w1" target="_blank" rel="noopener" href="#">WHATSAPP</a>
 <form id="cf" novalidate style="margin-top:20px"><input id="n" placeholder="Your name" aria-label="Your name" autocomplete="name"><input id="p" placeholder="Phone number" aria-label="Phone number" inputmode="tel" autocomplete="tel"><input id="em" type="email" placeholder="Email (optional)" aria-label="Email (optional)" autocomplete="email"><select id="k" aria-label="Service"><option>Furniture enquiry</option><option>Interior enquiry</option><option>Quotation request</option><option>Luxury living rooms</option><option>Modern bedrooms</option><option>TV units</option><option>Modular kitchens</option><option>Designer wardrobes</option><option>Office interiors</option><option>Dining spaces</option></select><textarea id="m" rows="4" placeholder="Tell us about your requirement" aria-label="Your requirement"></textarea><p class="er" id="er" role="alert"></p><p id="ok" role="status" style="color:#9fd6a8;font-size:13px"></p><button class="btn f" type="submit">SEND VIA WHATSAPP</button></form>
 <p class="note">When the online enquiry service is available, your request is submitted to our enquiry system and may receive a reference number. The form then opens WhatsApp with a prepared message. If online saving is unavailable, you can still send the enquiry through WhatsApp. Photos are not uploaded through this form; attach them in the WhatsApp chat.</p></div></section>
-<footer>© 2026 G S ENTERPRISES. All rights reserved. Owner: Mr. Santosh Yadav · <a href="tel:9324355955" style="color:inherit">9324355955</a><br><span style="display:inline-block;margin-top:10px"><a href="tour.html" style="color:inherit">3D Showroom</a> · <a href="privacy-policy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms &amp; Conditions</a> · <a href="cookie-policy.html" style="color:inherit">Cookie Policy</a> · <a href="sitemap.xml" style="color:inherit">Sitemap</a></span><br><span style="font-size:12px">All designs, photographs and content on this site are protected by copyright. Do not reproduce without written permission.</span></footer>
+<footer class="gs-footer" aria-label="Website footer">
+  <div class="gs-footer-main">
+    <div class="gs-footer-brand">
+      <a class="gs-footer-logo" href="#home" aria-label="G S ENTERPRISES home"><span class="gs-footer-monogram">GS</span><span>G S ENTERPRISES</span></a>
+      <p>Thoughtful carpentry, custom-made furniture and interior installation for homes and workspaces. Planned with care, crafted to fit, and finished for everyday living.</p>
+    </div>
+    <div class="gs-footer-column">
+      <h2>Explore</h2>
+      <a href="#interiors">Interiors</a>
+      <a href="services/">Our services</a>
+      <a href="#furniture">Custom furniture</a>
+      <a href="tour.html">3D showroom</a>
+      <a href="#projects">Design gallery</a>
+    </div>
+    <div class="gs-footer-column">
+      <h2>Get in touch</h2>
+      <a href="tel:+919324355955">+91 93243 55955</a>
+      <a href="mailto:santosh9324355955@gmail.com">santosh9324355955@gmail.com</a>
+      <a target="_blank" rel="noopener" href="https://wa.me/919324355955">WhatsApp us ↗</a>
+      <span>Owner: Mr. Santosh Yadav</span>
+    </div>
+    <div class="gs-footer-column gs-footer-areas">
+      <h2>Service areas</h2>
+      <span>Nalasopara</span>
+      <span>Vasai</span>
+      <span>Virar</span>
+      <span>Naigaon</span>
+      <small>Availability is confirmed individually during quotation.</small>
+    </div>
+  </div>
+  <div class="gs-footer-bottom">
+    <span>© 2026 G S ENTERPRISES. All rights reserved.</span>
+    <nav aria-label="Legal links">
+      <a href="privacy-policy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="cookie-policy.html">Cookies</a>
+      <a href="sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+  <p class="gs-footer-copyright-note">All designs, photographs and website content are protected by copyright. Do not reproduce without written permission.</p>
+</footer>
 <a class="wa" id="w2" target="_blank" rel="noopener" href="#">WHATSAPP US</a>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
