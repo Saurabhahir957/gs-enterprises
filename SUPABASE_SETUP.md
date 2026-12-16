@@ -89,7 +89,7 @@ See `TEST_REPORT.md`. Nothing has been tested against the live Supabase project.
 - The enquiry history shows status and dates. The full status timeline is recorded in `enquiry_status_history` but is not yet shown to customers.
 - Website content (text and images) is still edited in the site files, not from the admin dashboard.
 - The current-password check on the account page is enforced by the page, not the server. Consider Supabase's secure password change option.
-- Pages load `@supabase/supabase-js@2` from a CDN without a pinned version or integrity hash. Pin a tested version before launch.
+- Browser pages load `@supabase/supabase-js@2.120.1` from jsDelivr with a fixed SHA-384 Subresource Integrity hash. Keep the version and hash synchronized when upgrading.
 - This is not a full security audit. Have the RLS policies reviewed by a qualified person before taking payments or storing sensitive documents.
 
 ## GitHub and deployment
