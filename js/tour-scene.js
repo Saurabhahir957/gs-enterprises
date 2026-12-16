@@ -337,9 +337,9 @@
         box(0.55, 0.45, 0.4, 1.5, 0.23, 0.35, mats.walnut, g, id);
         contact(2.6, 2.2, 0, 1.2, g);
         // Full-width upholstered headboard, fluted walnut panel and bedside pendants.
-        box(2.9,2.25,0.08,0,1.55,0.02,mats.walnut,g,id);
-        box(2.65,1.05,0.08,0,1.75,0.09,mats.fabric,g,id);
-        for(var bf=-5;bf<=5;bf++) box(0.035,1.95,0.035,bf*0.27,1.72,0.16,mats.oak,g,id);
+        box(2.9,2.25,0.08,0,1.55,0.18,mats.walnut,g,id);
+        box(2.65,1.05,0.08,0,1.75,0.25,mats.fabric,g,id);
+        for(var bf=-5;bf<=5;bf++) box(0.035,1.95,0.035,bf*0.27,1.72,0.30,mats.oak,g,id);
         box(3.0,0.025,3.0,0,0.025,2.0,mats.fabricLight,g,id);
         [-1.5,1.5].forEach(function(x){cyl(0.025,0.38,x,2.65,0.1,mats.metal,g,id);cyl(0.14,0.08,x,2.42,0.1,mats.led,g,id);});
       } else if (svc.id === 'tv') {
@@ -382,6 +382,12 @@
           box(0.95, 2.4, 0.03, d * 1.0, 1.35, 0.63, mats.oak, g, id);
           box(0.03, 0.5, 0.03, d * 1.0 + (d < 0 ? 0.35 : -0.35), 1.35, 0.66, mats.metal, g, id);
         }
+        // Dressing mirror and floating vanity.
+        box(0.75,1.8,0.045,-1.25,1.2,0.72,mats.glass,g,id);
+        box(1.25,0.06,0.48,1.0,0.82,1.0,mats.walnut,g,id);
+        box(1.2,0.05,0.42,1.0,0.88,1.0,mats.marble,g,id);
+        box(0.06,0.76,0.06,0.55,0.42,1.0,mats.metal,g,id);
+        box(0.06,0.76,0.06,1.45,0.42,1.0,mats.metal,g,id);
         contact(3.1, 0.7, 0, 0.3, g);
       } else if (svc.id === 'dining') {
         // Dedicated dining room with a six-seat walnut dining set and crockery cabinet.
