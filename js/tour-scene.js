@@ -28,7 +28,7 @@
 
   var ROOM_NAMES = [
     { id: 'living', name: 'Sandeep Yadav' },
-    { id: 'bedroom', name: 'Saurabh Yadav' },
+    { id: 'bedroom', name: 'Saurabh yadav' },
     { id: 'tv', name: 'GIRJA DEVI' },
     { id: 'kitchen', name: 'SIYARAM YADAV' },
     { id: 'wardrobe', name: 'SHANTI DEVI' },
