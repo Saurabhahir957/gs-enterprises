@@ -142,9 +142,7 @@ input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--li
 
 </style><link rel="stylesheet" href="css/modern-architecture.css">
 <link rel="stylesheet" href="css/gs-glass-hero.css">
-<link rel="stylesheet" href="css/gs-carpentry-ride.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="css/gs-cta-footer.css">
+<link rel="stylesheet" href="css/gs-carpentry-ride.css">\n<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>\n  <link rel="stylesheet" href="css/gs-cta-footer.css">
 </head><body>
 <nav aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
 <button id="bg" type="button" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
@@ -341,13 +339,7 @@ const S={t:'wardrobe',w:180,h:230,m:0,mat:'Walnut',fin:'Matte',hd:'Bar',mir:fals
 const O=(a,k,v)=>a.map(x=>`<button data-k="${k}" data-v="${x}" class="${S[k]==x?'a':''}">${x}</button>`).join('');
 function lp(){const t=T[S.t];$('#ty').innerHTML=Object.keys(T).map(k=>`<button data-t="${k}" class="${S.t==k?'a':''}">${T[k].n}</button>`).join('');
 $('#lp').innerHTML=`<h4>Model</h4><div class="opt">${t.m.map((x,i)=>`<button data-k="m" data-v="${i}" class="${S.m==i?'a':''}">${x}</button>`).join('')}</div><h4>Dimensions (cm)</h4><label>Width ${S.w}<input type="range" min="${t.w[0]}" max="${t.w[1]}" value="${S.w}" data-r="w"></label><label>Height ${S.h}<input type="range" min="${t.h[0]}" max="${t.h[1]}" value="${S.h}" data-r="h"></label><h4>Material and wood texture</h4><div class="opt">${O(Object.keys(MT),'mat')}</div><h4>Finish</h4><div class="opt">${O(['Matte','Satin','Glossy'],'fin')}</div><h4>Handles</h4><div class="opt">${O(['Bar','Knob','Handleless'],'hd')}</div><h4>Accessories and lighting</h4><div class="opt"><button data-x="mir" class="${S.mir?'a':''}">Mirror panel</button><button data-x="led" class="${S.led?'a':''}">LED lighting</button><button data-x="Soft-close" class="${S.acc.includes('Soft-close')?'a':''}">Soft-close</button><button data-x="Internal drawers" class="${S.acc.includes('Internal drawers')?'a':''}">Internal drawers</button></div><p class="note">Shown in 3D: dimensions, material, finish, handles, mirror, LED. Soft-close and drawers go into the quotation only.</p>`;sm();rf()}
-function sm(){const t=T[S.t],a=[S.mir&&'Mirror panel',S.led&&'LED lighting',...S.acc].filter(Boolean);$('#sm').innerHTML=[['Furniture',t.n],['Model',t.m[S.m]],['Size',`${S.w} × ${S.h} × ${t.d} cm`],['Material',S.mat],['Finish',S.fin],['Handles',S.hd],['Extras',a.join(', ')||'None']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');$('#qb').href=wa(`Hello G S ENTERPRISES, I would like a custom quotation.
-Furniture: ${t.n} (${t.m[S.m]})
-Size: ${S.w} x ${S.h} x ${t.d} cm
-Material: ${S.mat}, ${S.fin}
-Handles: ${S.hd}
-Extras: ${a.join(', ')||'None'}
-Reference photo: ${(DS.find(x=>x[0]==rk)||[])[2]||'none'}`);$('#qb').target='_blank'}
+function sm(){const t=T[S.t],a=[S.mir&&'Mirror panel',S.led&&'LED lighting',...S.acc].filter(Boolean);$('#sm').innerHTML=[['Furniture',t.n],['Model',t.m[S.m]],['Size',`${S.w} × ${S.h} × ${t.d} cm`],['Material',S.mat],['Finish',S.fin],['Handles',S.hd],['Extras',a.join(', ')||'None']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');$('#qb').href=wa(`Hello G S ENTERPRISES, I would like a custom quotation.\nFurniture: ${t.n} (${t.m[S.m]})\nSize: ${S.w} x ${S.h} x ${t.d} cm\nMaterial: ${S.mat}, ${S.fin}\nHandles: ${S.hd}\nExtras: ${a.join(', ')||'None'}\nReference photo: ${(DS.find(x=>x[0]==rk)||[])[2]||'none'}`);$('#qb').target='_blank'}
 $('#ty').onclick=e=>{const t=e.target.dataset.t;if(t){S.t=t;const d=T[t];S.w=d.w[2];S.h=d.h[2];S.m=0;lp();bd()}};
 $('#lp').onclick=e=>{const d=e.target.dataset;if(d.k){S[d.k]=d.k=='m'?+d.v:d.v}else if(d.x){if(d.x=='mir'||d.x=='led')S[d.x]=!S[d.x];else{const i=S.acc.indexOf(d.x);i<0?S.acc.push(d.x):S.acc.splice(i,1)}}else return;lp();bd()};
 $('#lp').oninput=e=>{const r=e.target.dataset.r;if(r){S[r]=+e.target.value;e.target.parentNode.firstChild.textContent=(r=='w'?'Width ':'Height ')+S[r];sm();bd()}};
@@ -412,30 +404,17 @@ if(s[2])h+=`<div class="opt">${s[2].map(v=>`<button data-b="${s[1]}" data-v="${v
 else if(s[1]=='dim')h+=`<input id="dm" placeholder="Width × height × depth in cm, e.g. 180 × 230 × 60" value="${P.dim||''}">`;
 else if(s[1]=='photo')h+=`<input type="file" id="ph" accept="image/*"><p class="note">${P.photo?'Selected: '+P.photo+'. ':''}Photos are not uploaded anywhere from this page. Attach it in the WhatsApp chat after you submit.</p>`;
 else h+=`<dl class="sm" style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px">${[['Room','room'],['Service','service'],['Furniture','item'],['Dimensions','dim'],['Material','mat'],['Finish','fin'],['Photo','photo']].map(r=>`<dt style="color:var(--mute)">${r[0]}</dt><dd style="margin:0">${P[r[1]]||'—'}</dd>`).join('')}</dl>`;
-if(s[1]=='sub')h+=`<p style="margin:16px 0">No prices are shown. Mr. Yadav will give a custom quotation after seeing your requirements.</p><a class="btn f" target="_blank" href="${wa(`Hello G S ENTERPRISES, quotation request:
-Room: ${P.room||'-'}
-Service: ${P.service||'-'}
-Furniture: ${P.item||'-'}
-Dimensions: ${P.dim||'-'}
-Material: ${P.mat||'-'}
-Finish: ${P.fin||'-'}
-(Room photo: ${P.photo?'will attach in chat':'none'})`)}">REQUEST CUSTOM QUOTATION</a>`;
+if(s[1]=='sub')h+=`<p style="margin:16px 0">No prices are shown. Mr. Yadav will give a custom quotation after seeing your requirements.</p><a class="btn f" target="_blank" href="${wa(`Hello G S ENTERPRISES, quotation request:\nRoom: ${P.room||'-'}\nService: ${P.service||'-'}\nFurniture: ${P.item||'-'}\nDimensions: ${P.dim||'-'}\nMaterial: ${P.mat||'-'}\nFinish: ${P.fin||'-'}\n(Room photo: ${P.photo?'will attach in chat':'none'})`)}">REQUEST CUSTOM QUOTATION</a>`;
 h+=`<p class="er" id="be"></p><div style="margin-top:22px">${si?'<button class="btn" id="bk">BACK</button>':''}${si<B_.length-1?'<button class="btn f" id="nx">NEXT</button>':''}</div>`;$('#st').innerHTML=h;
 $('#nx')&&($('#nx').onclick=()=>{const k=s[1];if(k=='dim'){P.dim=$('#dm').value.trim();if(!/\d/.test(P.dim))return $('#be').textContent='Please enter your approximate dimensions.'}else if(s[2]&&!P[k])return $('#be').textContent='Please choose an option.';si++;bs()});$('#bk')&&($('#bk').onclick=()=>{si--;bs()});
 $('#ph')&&($('#ph').onchange=e=>{P.photo=e.target.files[0]?.name;bs()})}
 $('#st').onclick=e=>{const d=e.target.dataset;if(d.b){P[d.b]=d.v;bs()}};
 // contact
-$('#cf').onsubmit=async e=>{e.preventDefault();const n=$('#n').value.trim(),p=$('#p').value.replace(/\D/g,''),m=$('#m').value.trim(),em=($('#em')?.value||'').trim();if(n.length<2)return $('#er').textContent='Please enter your name.';if(p.length<10)return $('#er').textContent='Please enter a valid 10-digit phone number.';if(m.length<10)return $('#er').textContent='Please describe your requirement in at least 10 characters.';if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $('#er').textContent='Please enter a valid email address, or leave it empty.';$('#er').textContent='';const btn=$('#cf button[type=submit]');if(btn)btn.disabled=true;let ref='';try{if(window.GSAuth){const r=await GSAuth.saveEnquiry({name:n,phone:p,email:em,service:$('#k').value,message:m});if(r.ok)ref=r.reference;else if(!r.unavailable)return $('#er').textContent=r.message;}}catch(err){}finally{if(btn)btn.disabled=false}$('#ok').textContent=ref?`Enquiry saved. Reference ${ref}. Opening WhatsApp so we can reply. If it does not open, call 9324355955.`:'Opening WhatsApp with your message. If it does not open, call 9324355955.';openWA(`${$('#k').value}
-${ref?'Reference: '+ref+'
-':''}Name: ${n}
-Phone: ${p}${em?'
-Email: '+em:''}
-${m}`)};
+$('#cf').onsubmit=async e=>{e.preventDefault();const n=$('#n').value.trim(),p=$('#p').value.replace(/\D/g,''),m=$('#m').value.trim(),em=($('#em')?.value||'').trim();if(n.length<2)return $('#er').textContent='Please enter your name.';if(p.length<10)return $('#er').textContent='Please enter a valid 10-digit phone number.';if(m.length<10)return $('#er').textContent='Please describe your requirement in at least 10 characters.';if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $('#er').textContent='Please enter a valid email address, or leave it empty.';$('#er').textContent='';const btn=$('#cf button[type=submit]');if(btn)btn.disabled=true;let ref='';try{if(window.GSAuth){const r=await GSAuth.saveEnquiry({name:n,phone:p,email:em,service:$('#k').value,message:m});if(r.ok)ref=r.reference;else if(!r.unavailable)return $('#er').textContent=r.message;}}catch(err){}finally{if(btn)btn.disabled=false}$('#ok').textContent=ref?`Enquiry saved. Reference ${ref}. Opening WhatsApp so we can reply. If it does not open, call 9324355955.`:'Opening WhatsApp with your message. If it does not open, call 9324355955.';openWA(`${$('#k').value}\n${ref?'Reference: '+ref+'\n':''}Name: ${n}\nPhone: ${p}${em?'\nEmail: '+em:''}\n${m}`)};
 lp();bd();rz();bs();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/gs-auth.js"></script>
-<script type="module" src="js/gs-glass-hero.js"></script>
+<script src="js/gs-auth.js"></script>\n<script type="module" src="js/gs-glass-hero.js"></script>
 <script src="js/gs-carpentry-ride.js" defer></script>
 </body></html>
