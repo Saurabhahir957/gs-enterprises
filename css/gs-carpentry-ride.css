@@ -1,5 +1,5 @@
 /* G S ENTERPRISES — scroll-driven carpentry & interiors ride */
-#gs-ride{height:1040vh;position:relative;background:#171717;color:#f2eee7;isolation:isolate}
+ #gs-ride{height:1040vh;position:relative;padding:0!important;background:#171717;color:#f2eee7;isolation:isolate}
 #gs-ride .gsr-stage{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden;background:#1d1b19;isolation:isolate}
 #gs-ride .gsr-layers,#gs-ride .gsr-layer{position:absolute;inset:0}
 #gs-ride .gsr-layer{opacity:0;visibility:hidden;will-change:transform,opacity;transform-origin:50% 50%}
