@@ -485,9 +485,9 @@
 
     // ---- Teleport markers (floor discs) and where the camera stands for each ----
     var markers = [
-      { id: 'entrance', label: 'Entrance', x: 0, z: 4.6, look: [0, 0] },
-      { id: 'reception', label: 'Reception', x: -4.2, z: 3.6, look: [-6.5, 2.5] },
-      { id: 'quote', label: 'Quotation desk', x: 4.2, z: 3.6, look: [6.5, 2.5] },
+      { id: 'entrance', label: 'Entrance lobby', x: 0, z: 4.6, look: [0, 0] },
+      { id: 'reception', label: 'Reception', x: -0.92, z: 4.25, look: [-1.08, 2.25] },
+      { id: 'quote', label: 'Quotation desk', x: 0.92, z: 4.25, look: [1.08, 2.25] },
       { id: 'living', label: 'Living room · Sandeep Yadav', x: -5.6, z: 3.5, look: [-10, 3.5] },
       { id: 'bedroom', label: 'Bedroom · Saurabh Yadav', x: -5.6, z: -1, look: [-10, -1] },
       { id: 'tv', label: 'TV unit room · GIRJA DEVI', x: -5.6, z: -5.5, look: [-10, -5.5] },
@@ -496,7 +496,7 @@
       { id: 'wardrobe', label: 'Wardrobe · SHANTI DEVI', x: 5.6, z: -1, look: [10, -1] },
       { id: 'office', label: 'Study · SANJEEV YADAV', x: 5.6, z: -5.5, look: [10, -5.5] },
       { id: 'custom', label: 'Custom furniture · NEELU YADAV', x: 5.6, z: -10, look: [10, -10] },
-      { id: 'gallery', label: 'Project gallery', x: 0, z: -9.4, look: [0, -11.8] }
+      { id: 'gallery', label: 'Project gallery', x: 3.2, z: -4.0, look: [3, -5.5] }
     ];
     var discGeo = new THREE.CircleGeometry(0.4, 32);
     markers.forEach(function (m, i) {
