@@ -268,6 +268,13 @@
     add(quoteCard, null, 'quote');
     obstacleFromBox(quoteDesk);
 
+    // Lobby project statement and a second permanent brand mark.
+    var projectStatement = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72),
+      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'THIS PROJECT IS AN EXAMPLE OF OUR WORK', 'G S ENTERPRISES · FURNITURE & INTERIORS', '#171719', '#f1ece2'), roughness: 0.5 }));
+    projectStatement.position.set(0, 3.25, -11.82);
+    projectStatement.rotation.y = Math.PI;
+    add(projectStatement, null, 'logo');
+
     // ---- WhatsApp panel on the back wall ----
     var waPanel = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.5),
       new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'WHATSAPP US', '9324355955', '#1f6f3f', '#f1ece2'), roughness: 0.5 }));
@@ -285,10 +292,10 @@
     obstacleFromBox(pedestal);
 
     // Branded interior doors: each family name is a clickable door plaque.
-    function addLocalDoor(parent, id, person, x) {
+    function addLocalDoor(parent, id, person, x, z) {
       var frameMat = mats.walnut;
       var frame = new THREE.Group();
-      frame.position.set(x, 0, 0.18);
+      frame.position.set(x, 0, z == null ? 0.18 : z);
       // Door frame and a hinged leaf. The leaf swings open when selected.
       box(0.10, 2.55, 0.14, -0.42, 1.275, 0, frameMat, frame);
       box(0.10, 2.55, 0.14, 0.42, 1.275, 0, frameMat, frame);
@@ -300,7 +307,7 @@
       frame.add(leaf);
       var plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.34),
         new THREE.MeshStandardMaterial({ map: labelTexture(THREE, person, 'G S ENTERPRISES', '#171719', '#f1ece2'), roughness: 0.5 }));
-      plaque.position.set(x, 2.82, 0.27);
+      plaque.position.set(x, 2.82, (z == null ? 0.18 : z) + 0.09);
       add(plaque, parent, 'door:' + id);
       parent.add(frame);
       doors[id] = leaf;
@@ -406,9 +413,7 @@
         contact(2.5, 1.5, 0, 0, dg);
         world.add(dg);
         // Dining suite entry door and the seventh family nameplate.
-        addLocalDoor(world, 'dining', 'SANTOSH YADAV', -4.7);
-        doors.dining.position.set(-5.07, 0, -8.82);
-        doors.dining.parent.position.set(-4.7, 0, -9.0);
+        addLocalDoor(world, 'dining', 'SANTOSH YADAV', -4.7, -9.0);
         dg.updateMatrixWorld(true);
         var dBox = new THREE.Box3().setFromObject(dg);
         obstacles.push({ minX: dBox.min.x, maxX: dBox.max.x, minZ: dBox.min.z, maxZ: dBox.max.z });
