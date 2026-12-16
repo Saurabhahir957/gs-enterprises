@@ -32,10 +32,10 @@ if(root){
   build();
  }
  function build(){
-  if(!group)return;while(group.children.length){const o=group.children.pop();o.geometry?.dispose();group.remove(o)}
+  if(!group)return;while(group.children.length){const o=group.children[0];group.remove(o);o.geometry?.dispose()}
   shards=[];const r=panel.getBoundingClientRect(),sr=stage.getBoundingClientRect(),nr=nav.getBoundingClientRect(),w=r.width,h=r.height,depth=13,scale=w/1730;
-  points.forEach((p,i)=>{const g=makeShape(p,w-14*scale,h-14*scale,depth*scale);const m=mat.clone();const mesh=new THREE.Mesh(g,m);mesh.position.z=i*.15;mesh.userData={index:i,baseZ:mesh.position.z,lift:0,rot:0,origin:new THREE.Vector3((p.reduce((a,v)=>a+v[0],0)/p.length-.5)*w,(.5-p.reduce((a,v)=>a+v[1],0)/p.length)*h,0),phase:i*1.3};group.add(mesh);shards.push(mesh)});
-  group.position.y=-(nr.height+7*scale)/2;const ng=makeShape([[0,0],[1,0],[1,1],[0,1]],nr.width,nr.height,12*scale);navMesh=new THREE.Mesh(ng,navMat.clone());navMesh.position.set(0,h/2+nr.height/2+7*scale,0);navMesh.userData={index:-1,baseZ:0,lift:0,rot:0,origin:new THREE.Vector3(0,navMesh.position.y,0)};group.add(navMesh);
+  points.forEach((p,i)=>{const g=makeShape(p,w-14*scale,h-14*scale,depth*scale);const m=mat.clone();const mesh=new THREE.Mesh(g,m);mesh.position.z=i*.15;mesh.userData={index:i,baseZ:mesh.position.z,lift:0,rot:0,home:mesh.position.clone(),origin:new THREE.Vector3((p.reduce((a,v)=>a+v[0],0)/p.length-.5)*w,(.5-p.reduce((a,v)=>a+v[1],0)/p.length)*h,0),phase:i*1.3};group.add(mesh);shards.push(mesh)});
+  group.position.y=-(nr.height+7*scale)/2;const ng=makeShape([[0,0],[1,0],[1,1],[0,1]],nr.width,nr.height,12*scale);navMesh=new THREE.Mesh(ng,navMat.clone());navMesh.position.set(0,h/2+nr.height/2+7*scale,0);navMesh.userData={index:-1,baseZ:0,lift:0,rot:0,home:navMesh.position.clone(),origin:new THREE.Vector3(0,navMesh.position.y,0)};group.add(navMesh);
  }
  function move(e){const r=stage.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));}
  function animate(){
@@ -48,12 +48,12 @@ if(root){
   renderer.render(scene,camera);
  }
  function flyOut(){
-  if(shattering)return;shattering=true;root.classList.add('is-shattering');const all=[navMesh,...shards],start=performance.now();
+  if(shattering)return;shattering=true;root.classList.add('is-shattering');if(reduced){defs.classList.add('is-open');return}const all=[navMesh,...shards],start=performance.now();
   all.forEach((o,i)=>{const delay=i*38;const from=o.position.clone(),rot=o.rotation.clone(),dir=new THREE.Vector3(o.userData.origin.x*.5+((i%2)?1:-1)*100,-Math.abs(o.userData.origin.y)*.35-120,520+Math.random()*260);const axis=new THREE.Vector3(Math.random(),Math.random(),Math.random()).normalize();const tick=now=>{const p=Math.min(1,Math.max(0,(now-start-delay)/720));const e=p*p*p;o.position.copy(from).addScaledVector(dir,e);o.rotation.set(rot.x+axis.x*2.7*e,rot.y+axis.y*2.7*e,rot.z+axis.z*2.7*e);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   setTimeout(()=>defs.classList.add('is-open'),280);
  }
  function flyBack(){
-  defs.classList.remove('is-open');const all=[navMesh,...shards],start=performance.now();all.forEach((o,i)=>{const from=o.position.clone(),rot=o.rotation.clone(),delay=i*30;const tick=now=>{const p=Math.min(1,Math.max(0,(now-start-delay)/720));const e=1-Math.pow(1-p,3)*(1+2.2*p);o.position.lerpVectors(from,new THREE.Vector3(0,o.userData.origin.y,0),Math.max(0,Math.min(1,e)));o.rotation.set(rot.x*(1-e),rot.y*(1-e),rot.z*(1-e));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  defs.classList.remove('is-open');const all=[navMesh,...shards],start=performance.now();all.forEach((o,i)=>{const from=o.position.clone(),rot=o.rotation.clone(),delay=i*30;const tick=now=>{const p=Math.min(1,Math.max(0,(now-start-delay)/720));const e=1-Math.pow(1-p,3)*(1+2.2*p);o.position.lerpVectors(from,o.userData.home,Math.max(0,Math.min(1,e)));o.rotation.set(rot.x*(1-e),rot.y*(1-e),rot.z*(1-e));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   setTimeout(()=>{shattering=false;root.classList.remove('is-shattering')},800);
  }
  paper?.addEventListener('click',e=>{e.preventDefault();flyOut()});back?.addEventListener('click',e=>{e.preventDefault();flyBack()});
