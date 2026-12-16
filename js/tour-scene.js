@@ -272,7 +272,6 @@
     var projectStatement = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72),
       new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'THIS PROJECT IS AN EXAMPLE OF OUR WORK', 'G S ENTERPRISES · FURNITURE & INTERIORS', '#171719', '#f1ece2'), roughness: 0.5 }));
     projectStatement.position.set(0, 3.25, -11.82);
-    projectStatement.rotation.y = Math.PI;
     add(projectStatement, null, 'logo');
 
     // ---- WhatsApp panel on the back wall ----
