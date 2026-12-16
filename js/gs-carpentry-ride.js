@@ -20,7 +20,7 @@
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
  let target=0,current=0,raf=0,active=false,lastY=-1;
- function getProgress(){const r=root.getBoundingClientRect(),span=root.offsetHeight-innerHeight;return clamp(-r.top/Math.max(1,span));}
+ function getProgress(){const r=root.getBoundingClientRect(),span=root.offsetHeight-innerHeight;return clamp(-r.top/Math.max(1,span))*10;}
  function render(t){
   layers.forEach((el,i)=>{
    const s=scenes[i], fade=.18, opacity=clamp((t-(s.a-fade))/fade)*clamp(((s.b+fade)-t)/fade);
