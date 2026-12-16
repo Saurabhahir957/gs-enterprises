@@ -476,6 +476,12 @@
     buildRoomPartition('east',[
       {id:'kitchen',z:3.5},{id:'wardrobe',z:-1},{id:'office',z:-5.5},{id:'custom',z:-10}
     ]);
+    // Cross-walls separate each room from its neighbours, creating a genuine eight-room flat.
+    [1.25,-3.25,-7.75].forEach(function(z){
+      var westWall=box(7.85,WALL_H,0.22,-6.075,WALL_H/2,z,mats.plaster);
+      var eastWall=box(7.85,WALL_H,0.22,6.075,WALL_H/2,z,mats.plaster);
+      obstacleFromBox(westWall); obstacleFromBox(eastWall);
+    });
 
     // ---- Teleport markers (floor discs) and where the camera stands for each ----
     var markers = [
