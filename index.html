@@ -188,7 +188,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
  .fg-hero .fg-actions a{min-height:44px}
  .fg-definitions{overflow:auto;padding:18vh 8vw 6vh}.fg-back{position:fixed;top:5vh}
 }
-</style><link rel="stylesheet" href="css/gs-cinematic.css?v=20261223-cinematic-v6"><style id="gs-cinematic-hero-v6">
+</style><link rel="stylesheet" href="css/gs-cinematic.css?v=20261223-motion-v7"><style id="gs-cinematic-hero-v6">
 .gs-cinematic-hero{isolation:isolate;border:1px solid #cfa97c55!important;border-radius:10px;overflow:hidden!important;background:#231b15!important}
 .gs-hero-photo{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#100c09f0 0%,#1c130ec7 38%,#1b130e22 100%),url(images/living.jpg) center 55%/cover;animation:gsHeroArrival 1.1s ease-out both;pointer-events:none}
 .gs-cinematic-hero .fg-canvas{opacity:.15}.gs-cinematic-hero .fg-copy{z-index:3}
@@ -199,9 +199,9 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
 @keyframes gsHeroArrival{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
 @media(max-width:700px){.gs-cinematic-hero .fg-title{font-size:clamp(36px,9.5vw,65px)}.gs-hero-photo{background-image:linear-gradient(90deg,#120e0ce8,#120e0c80),url(images/living.jpg)}}
 @media(prefers-reduced-motion:reduce){.gs-hero-photo{animation:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="css/gs-motion.css?v=20261223-motion-v7"><style>.fg-definitions.is-open{overflow:auto}.gs-cinematic-hero .fg-canvas,.fg-navslab .fg-canvas{display:none}.fg-navslab{background:#171717;border:1px solid #e2bc9133;border-radius:7px}</style></head><body>
 <nav id="gs-main-nav" aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
-<button id="bg" type="button" aria-controls="mn" aria-expanded="false"><span aria-hidden="true" class="gs-menu-icon">☰</span><span id="gs-menu-label">Menu</span></button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="tour.html?v=20261223-cinematic-v6" class="gs-nav-tour">3D SHOWROOM</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
+<button id="bg" type="button" aria-controls="mn" aria-expanded="false"><span aria-hidden="true" class="gs-menu-icon">☰</span><span id="gs-menu-label">Menu</span></button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="tour.html?v=20261223-motion-v7" class="gs-nav-tour">3D SHOWROOM</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
 <script>
 (function(){
   var nav=document.getElementById('gs-main-nav'), button=document.getElementById('bg'), menu=document.getElementById('mn'), label=document.getElementById('gs-menu-label');
@@ -222,19 +222,19 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
    <canvas class="fg-canvas" aria-hidden="true"></canvas>
    <div class="fg-nav-content">
     <a class="fg-brand" href="#home"><span class="fg-mark">GS</span> G S ENTERPRISES</a>
-    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-cinematic-v6">3D Showroom</a></div>
+    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-motion-v7">3D Showroom</a></div>
     <a class="fg-signin" href="auth/login.html">Sign in</a>
    </div>
   </div>
   <div class="fg-panel gs-cinematic-hero">
-   <div class="gs-hero-photo" aria-hidden="true"></div>
+   <div class="gs-hero-photo" aria-hidden="true"></div><span class="gs-motion-status" aria-hidden="true">MOVE TO EXPLORE · INTERACTIVE DEPTH</span>
    <canvas class="fg-canvas" aria-hidden="true"></canvas>
    <div class="fg-copy">
     <p class="fg-eyebrow">CUSTOM CARPENTRY · FURNITURE · INTERIOR WORK</p>
     <h1 id="hero-h" class="fg-title"><span>Crafted spaces.</span><span>Timeless wood.</span><span>Made for you.</span></h1>
     <p class="fg-lead">Thoughtfully planned interiors, custom-crafted furniture and precise installation — shaped around the way you live and work.</p>
     <div class="fg-actions">
-     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-cinematic-v6" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
+     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-motion-v7" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
      <a class="fg-open" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20a%20custom%20interior%20or%20furniture%20quotation.">Request a quote ↗</a>
      <a class="gs-cinematic-jump" href="#gs-cinematic">Explore cinematic design ↓</a><a class="fg-paper gs-approach-link" href="#definitions">Our approach →</a>
     </div>
@@ -243,7 +243,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
   </div>
  </div>
 </section>
-<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-cinematic-v6" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
+<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-motion-v7" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
 <section class="fg-definitions" id="definitions" aria-label="Our material approach">
  <a class="fg-back" href="#home">← Back</a>
  <div class="fg-def-column">
@@ -369,7 +369,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
       <a href="#interiors">Interiors</a>
       <a href="services/">Our services</a>
       <a href="#furniture">Custom furniture</a>
-      <a href="tour.html?v=20261223-cinematic-v6">3D showroom</a>
+      <a href="tour.html?v=20261223-motion-v7">3D showroom</a>
       <a href="#projects">Design gallery</a>
     </div>
     <div class="gs-footer-column">
@@ -527,7 +527,7 @@ lp();bd();rz();bs();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/gs-auth.js"></script>\n<script type="module" src="js/gs-glass-hero.js"></script>
+<script src="js/gs-auth.js"></script>\n<script src="js/gs-motion.js?v=20261223-motion-v7" defer></script>
 <script>
 (function(){"use strict";const box=document.getElementById("out-scene"),start=document.getElementById("out-load"),status=document.getElementById("out-status");let renderer,scene,camera,wood,sun,ambient,lamps=[],angle=.75,tilt=.34,mode="day",finish="walnut",spin=false,visible=true,raf=0,drag=false,x0=0,y0=0;const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function paint(){if(!renderer)return;const d=18;camera.position.set(Math.sin(angle)*Math.cos(tilt)*d,2+Math.sin(tilt)*d,Math.cos(angle)*Math.cos(tilt)*d);camera.lookAt(0,2,0);renderer.render(scene,camera)}
@@ -540,4 +540,6 @@ b(25,.25,25,0,-.15,0,lawn);b(9,.22,8,0,.04,0,path);b(6.5,3,4,-1,1.6,-.5,stone);b
 const c=renderer.domElement;c.addEventListener("pointerdown",e=>{drag=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId)});c.addEventListener("pointermove",e=>{if(!drag)return;angle-=(e.clientX-x0)*.008;tilt=Math.max(.08,Math.min(.85,tilt+(e.clientY-y0)*.005));x0=e.clientX;y0=e.clientY;paint()});["pointerup","pointercancel","lostpointercapture"].forEach(t=>c.addEventListener(t,()=>drag=false));new ResizeObserver(resize).observe(box);new IntersectionObserver(e=>{visible=e[0].isIntersecting;loop()}).observe(box);document.addEventListener("visibilitychange",loop);resize();apply();status.textContent="Drag to rotate • Illustrative architecture and timber finishes."}catch(e){if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null}start.hidden=false;status.textContent="3D could not load on this device. Please contact us to discuss your space."}});
 document.querySelectorAll("[data-out]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.out;const mark=vs=>vs.forEach(v=>document.querySelector('[data-out="'+v+'"]').setAttribute("aria-pressed",String(v===a)));if(a==="day"||a==="night"){mode=a;mark(["day","night"])}else if(a==="oak"||a==="walnut"){finish=a;mark(["oak","walnut"])}else if(a==="rotate"){spin=!spin;b.setAttribute("aria-pressed",String(spin))}else{angle=.75;tilt=.34}apply()}));
 })();
-</script><script src="js/gs-cinematic.js?v=20261223-cinematic-v6" defer></script></body></html>
+</script><script src="js/gs-cinematic.js?v=20261223-motion-v7" defer></script><script>
+(function(){var panel=document.getElementById('definitions'),open=document.querySelector('.gs-approach-link'),back=panel&&panel.querySelector('.fg-back');if(!panel||!open||!back)return;panel.setAttribute('aria-hidden','true');open.setAttribute('aria-expanded','false');open.setAttribute('aria-controls','definitions');function set(v){panel.classList.toggle('is-open',v);panel.setAttribute('aria-hidden',String(!v));open.setAttribute('aria-expanded',String(v));if(v)back.focus();else open.focus();}open.addEventListener('click',function(e){e.preventDefault();set(true);});back.addEventListener('click',function(e){e.preventDefault();set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('is-open'))set(false);});})();
+</script></body></html>
