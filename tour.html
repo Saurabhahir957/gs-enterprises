@@ -77,6 +77,10 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   .touch #joy{bottom:16px}
   .touch #apartmentConcept{display:none}
 }
+#top .btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center}
+#menu button{min-height:44px}
+#hud button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:560px){#top{align-items:flex-start;gap:8px;padding:8px 10px}#top>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}#top .btn{margin:0;padding:6px 9px;font-size:10px;min-height:38px}#brand{max-width:105px;line-height:1.4}#menu{top:98px;max-height:calc(100dvh - 110px)}}
 </style>
 <link rel="canonical" href="https://saurabhahir957.github.io/gs-enterprises/tour.html">
 </head>
@@ -137,8 +141,8 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-<script src="js/tour-math.js?v=20261223-wood-v3"></script>
-<script src="js/tour-scene.js?v=20261223-wood-v3"></script>
+<script src="js/tour-math.js?v=20261223-polish-v4"></script>
+<script src="js/tour-scene.js?v=20261223-polish-v4"></script>
 <script>
 (function () {
   'use strict';
@@ -261,39 +265,42 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     }
     function openDoor(id, forceOpen) {
       var roomId=id.slice(5), leaf=S.doors[roomId]; if(!leaf||leaf.userData.moving)return;
-      stopGuided(); var next=forceOpen===true?true:!leaf.userData.opened; if(next===leaf.userData.opened)return;
+      if(forceOpen!==true)stopGuided(); var next=forceOpen===true?true:!leaf.userData.opened; if(next===leaf.userData.opened)return;
       var barrier=leaf.userData.barrier;
       if(!next && GSTourMath.circleHitsBox(player.x,player.z,RADIUS,barrier))return;
-      leaf.userData.moving=true; var from=leaf.rotation.y,to=next?leaf.userData.swing:0,startAt=performance.now();
+      leaf.userData.moving=true; updateDoorButton(); var from=leaf.rotation.y,to=next?leaf.userData.swing:0,startAt=performance.now();
       if(!next&&S.obstacles.indexOf(barrier)<0)S.obstacles.push(barrier);
       function swing(now){var p=Math.min(1,(now-startAt)/520);leaf.rotation.y=from+(to-from)*p*p*(3-2*p);if(p<1)requestAnimationFrame(swing);else{leaf.userData.moving=false;leaf.userData.opened=next;if(next){var i=S.obstacles.indexOf(barrier);if(i>=0)S.obstacles.splice(i,1);}updateDoorButton();}}
       requestAnimationFrame(swing);
     }
     var selectedDoor=null; var doorButton=document.createElement('button'); doorButton.className='btn sm'; doorButton.textContent='Select a door'; doorButton.disabled=true; doorButton.onclick=function(){if(selectedDoor)openDoor('door:'+selectedDoor);}; $('#hud').appendChild(doorButton);
-    function updateDoorButton(){var leaf=selectedDoor&&S.doors[selectedDoor];doorButton.disabled=!leaf;doorButton.textContent=leaf?(leaf.userData.opened?'Close door':'Open door'):'Select a door';}
-    function stopGuided() { guided = null; $('#bTour').textContent = 'Guided tour'; }
+    function updateDoorButton(){var leaf=selectedDoor&&S.doors[selectedDoor];doorButton.disabled=!leaf||!!leaf.userData.moving;doorButton.textContent=leaf?(leaf.userData.opened?'Close door':'Open door'):'Select a door';}
+    function stopGuided() { guided = null; $('#bTour').textContent = 'Guided tour'; $('#bTour').setAttribute('aria-pressed','false'); }
     function startGuided() {
       guided = { i: 0 };
-      $('#bTour').textContent = 'Stop tour';
+      $('#bTour').textContent = 'Stop tour'; $('#bTour').setAttribute('aria-pressed','true');
       teleportTo(S.markers[0], 2.5);
       tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
     }
 
     // Menu of rooms
     var menu = $('#menu');
+    function setRoomMenu(open,focus){menu.classList.toggle('o',open);$('#bMenu').setAttribute('aria-expanded',String(open));if(focus)$('#bMenu').focus();}
+    function goToMarker(m,dur){if(!m)return;if(S.doors[m.id]){selectedDoor=m.id;updateDoorButton();openDoor('door:'+m.id,true);}teleportTo(m,dur);}
     var hud = $('#hud');
     S.markers.forEach(function (m, i) {
       var b = document.createElement('button');
       b.textContent = m.label;
       b.setAttribute('role', 'menuitem');
-      b.onclick = function () { menu.classList.remove('o'); $('#bMenu').setAttribute('aria-expanded', 'false'); stopGuided(); if(S.doors[m.id]){selectedDoor=m.id;updateDoorButton();openDoor('door:'+m.id,true);} teleportTo(m,0.12); };
+      b.onclick = function () { setRoomMenu(false); stopGuided(); goToMarker(m,0.12); };
       menu.appendChild(b);
     });
     $('#bMenu').onclick = function () {
-      var o = menu.classList.toggle('o');
-      this.setAttribute('aria-expanded', String(o));
+      setRoomMenu(!menu.classList.contains('o'));
     };
-    $('#bTour').onclick = function () { if (guided) stopGuided(); else startGuided(); };
+    $('#bTour').onclick = function () { setRoomMenu(false); if (guided){stopGuided();tween=null;} else startGuided(); };
+    document.addEventListener('pointerdown',function(e){if(menu.classList.contains('o')&&!menu.contains(e.target)&&!$('#bMenu').contains(e.target))setRoomMenu(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('o'))setRoomMenu(false,true);});
 
     var quick = [['Reception', 'reception'], ['Quotation desk', 'quote'], ['Living', 'living'], ['Kitchens', 'kitchen']];
     quick.forEach(function (q) {
@@ -301,7 +308,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       var b = document.createElement('button');
       b.className = 'btn sm';
       b.textContent = q[0];
-      b.onclick = function () { stopGuided(); teleportTo(m); };
+      b.onclick = function () { stopGuided(); goToMarker(m,0.12); };
       hud.appendChild(b);
     });
     var qlab = document.createElement('span');
@@ -318,11 +325,12 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
         return;
       }
       if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
-      if (guided && KEYMAP[e.code]) stopGuided();
+      if (KEYMAP[e.code]) { if(guided)stopGuided(); if(tween)tween=null; }
       if (e.code === 'Escape') closePanel();
     });
     window.addEventListener('keyup', function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
-    window.addEventListener('blur', function () { keys = {}; });
+    window.addEventListener('blur', function () { keys = {}; joy={x:0,y:0}; });
+    document.addEventListener('visibilitychange',function(){if(document.hidden){keys={};joy={x:0,y:0};}});
 
     // ---- Mouse and touch look, click to interact ----
     var down = null, dragging = false, lastX = 0, lastY = 0;
@@ -403,7 +411,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       var hit = pick(e.clientX, e.clientY);
       if (hit && hit.id.indexOf('tp:') === 0) {
         stopGuided();
-        teleportTo(S.markers[+hit.id.slice(3)]);
+        goToMarker(S.markers[+hit.id.slice(3)],0.12);
         return;
       }
       if (hit && hit.id.indexOf('door:') === 0) { selectedDoor=hit.id.slice(5); updateDoorButton(); openDoor(hit.id); return; }
