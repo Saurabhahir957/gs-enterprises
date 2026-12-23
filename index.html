@@ -164,9 +164,46 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
 .gs-tour-entry strong,.gs-tour-entry span{display:block}.gs-tour-entry strong{font:600 18px Inter,system-ui,sans-serif}.gs-tour-entry span{font-size:12px;color:#d4c4b3;margin-top:5px}
 .gs-tour-link{display:inline-flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;padding:13px 18px;border:1px solid #c99a6c;color:#f3d6b6;font-size:12px;font-weight:600;text-decoration:none;letter-spacing:.08em;border-radius:5px}
 @media(max-width:620px){.fg-copy .fg-actions{gap:10px;align-items:center}.fg-copy .fg-actions .gs-3d-main{font-size:12px;min-height:44px;padding:11px 13px}.gs-tour-entry{flex-direction:column;align-items:stretch;padding:18px 5vw}.gs-tour-link{min-height:44px}}
+</style><style id="gs-navigation-polish">
+#gs-main-nav{z-index:70;display:flex;align-items:center;gap:14px;background:#121214f5;color:#f1ece2;padding:calc(8px + env(safe-area-inset-top,0px)) 4vw 8px;min-height:62px}
+#gs-main-nav .l{color:#f1ece2;white-space:nowrap;letter-spacing:.11em}
+#gs-main-nav #mn{gap:clamp(9px,1vw,17px);font-size:11px;letter-spacing:.045em;background:transparent;align-items:center}
+#gs-main-nav a{color:#f1ece2}#gs-main-nav .gs-nav-tour{color:#f0c79c;font-weight:600}
+#gs-main-nav #bg{color:#f1ece2;background:#211d19;border:1px solid #b1845c;border-radius:5px;min-height:44px;padding:9px 13px;font:600 13px Inter,system-ui,sans-serif;gap:8px;align-items:center;cursor:pointer}
+.gs-menu-icon{font-size:19px;line-height:1}
+.gs-footer-bottom nav[aria-label="Legal links"]{position:static;inset:auto;z-index:auto;background:transparent;backdrop-filter:none;border:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px}
+@media(max-width:1279px){
+ #gs-main-nav #bg{display:inline-flex}
+ #gs-main-nav #mn{display:none;position:absolute;left:0;right:0;top:100%;background:#171719fa;padding:8px 4vw 16px;max-height:calc(100dvh - 72px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;flex-direction:column;align-items:stretch;gap:0;box-shadow:0 12px 30px #0006}
+ #gs-main-nav #mn.o{display:flex}
+ #gs-main-nav #mn a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-bottom:1px solid #ffffff14}
+}
+@media(min-width:1280px){#gs-main-nav #bg{display:none}#gs-main-nav #mn{display:flex;position:static;flex-direction:row;padding:0;box-shadow:none}}
+@media(max-width:700px){
+ .fg-hero .fg-stage{height:auto;min-height:0;max-height:none}
+ .fg-hero .fg-panel{min-height:0;flex:none}
+ .fg-hero .fg-copy{position:relative;inset:auto;padding:28px 20px 24px}
+ .fg-hero .fg-foot{position:static;margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+ .fg-hero .fg-title{font-size:clamp(40px,11vw,72px)}
+ .fg-hero .fg-actions a{min-height:44px}
+ .fg-definitions{overflow:auto;padding:18vh 8vw 6vh}.fg-back{position:fixed;top:5vh}
+}
 </style></head><body>
-<nav aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
-<button id="bg" type="button" aria-controls="mn" aria-expanded="false">MENU</button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
+<nav id="gs-main-nav" aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
+<button id="bg" type="button" aria-controls="mn" aria-expanded="false"><span aria-hidden="true" class="gs-menu-icon">☰</span><span id="gs-menu-label">Menu</span></button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="tour.html?v=20261223-polish-v4" class="gs-nav-tour">3D SHOWROOM</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
+<script>
+(function(){
+  var nav=document.getElementById('gs-main-nav'), button=document.getElementById('bg'), menu=document.getElementById('mn'), label=document.getElementById('gs-menu-label');
+  if(!nav||!button||!menu)return;
+  function set(open,restore){menu.classList.toggle('o',open);button.setAttribute('aria-expanded',String(open));label.textContent=open?'Close':'Menu';if(restore)button.focus();}
+  button.addEventListener('click',function(){set(button.getAttribute('aria-expanded')!=='true');});
+  menu.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+  document.addEventListener('click',function(e){if(!nav.contains(e.target)&&button.getAttribute('aria-expanded')==='true')set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'){e.preventDefault();set(false,true);}});
+  window.addEventListener('pageshow',function(){set(false);});
+  var mq=window.matchMedia('(max-width: 1279px)');if(mq.addEventListener)mq.addEventListener('change',function(){set(false);});
+})();
+</script>
 
 <section class="fg-hero" id="home" aria-labelledby="hero-h">
  <div class="fg-stage">
@@ -174,7 +211,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
    <canvas class="fg-canvas" aria-hidden="true"></canvas>
    <div class="fg-nav-content">
     <a class="fg-brand" href="#home"><span class="fg-mark">GS</span> G S ENTERPRISES</a>
-    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-wood-v3">3D Showroom</a></div>
+    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-polish-v4">3D Showroom</a></div>
     <a class="fg-signin" href="auth/login.html">Sign in</a>
    </div>
   </div>
@@ -185,7 +222,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
     <h1 id="hero-h" class="fg-title"><span>Spaces made</span><span>to feel like</span><span>yours.</span></h1>
     <p class="fg-lead">Thoughtfully planned interiors, custom-crafted furniture and precise installation — shaped around the way you live and work.</p>
     <div class="fg-actions">
-     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-wood-v3" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
+     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-polish-v4" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
      <a class="fg-open" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20a%20custom%20interior%20or%20furniture%20quotation.">Request a quote ↗</a>
      <a class="fg-paper" href="#definitions">Read our approach →</a>
     </div>
@@ -194,7 +231,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
   </div>
  </div>
 </section>
-<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-wood-v3" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
+<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-polish-v4" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
 <section class="fg-definitions" id="definitions" aria-label="Our material approach">
  <a class="fg-back" href="#home">← Back</a>
  <div class="fg-def-column">
@@ -308,7 +345,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
       <a href="#interiors">Interiors</a>
       <a href="services/">Our services</a>
       <a href="#furniture">Custom furniture</a>
-      <a href="tour.html?v=20261223-wood-v3">3D showroom</a>
+      <a href="tour.html?v=20261223-polish-v4">3D showroom</a>
       <a href="#projects">Design gallery</a>
     </div>
     <div class="gs-footer-column">
@@ -338,7 +375,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
   </div>
   <p class="gs-footer-copyright-note">All designs, photographs and website content are protected by copyright. Do not reproduce without written permission.</p>
 </footer>
-<a class="wa" id="w2" target="_blank" rel="noopener" href="#">WHATSAPP US</a>
+<a class="wa" id="w2" target="_blank" rel="noopener" href="https://wa.me/919324355955">WHATSAPP US</a>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
@@ -350,9 +387,9 @@ return{deep:`whatsapp://send?phone=${WA}&text=${e}`,web:`https://web.whatsapp.co
 function openWA(t){const u=waUrls(t);let gone=false;const f=()=>{gone=true};addEventListener('blur',f,{once:true});document.addEventListener('visibilitychange',f,{once:true});
 try{location.href=u.deep}catch(x){}
 setTimeout(()=>{removeEventListener('blur',f);if(!gone&&!document.hidden)window.open(u.web,'_blank','noopener')},1800)}
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(!a)return;e.preventDefault();openWA(new URL(a.href).searchParams.get('text')||'')},true);
-$('#w1').href=$('#w2').href=$('#w3').href=wa('Hello G S ENTERPRISES, I would like to enquire about your services.');
-$('#bg').onclick=()=>{const o=$('#mn').classList.toggle('o');$('#bg').setAttribute('aria-expanded',o)};$('#mn').onclick=()=>{ $('#mn').classList.remove('o'); $('#bg').setAttribute('aria-expanded','false'); };
+// Standard HTTPS WhatsApp links work across mobile and desktop without blocked custom-scheme popups.
+['w1','w2','w3'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=wa('Hello G S ENTERPRISES, I would like to enquire about your services.');});
+
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 addEventListener('scroll',()=>document.documentElement.style.setProperty('--p',scrollY*.25+'px'),{passive:true});
 // collection
