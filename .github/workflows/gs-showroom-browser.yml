@@ -1,7 +1,7 @@
 name: 3D showroom browser smoke test
 on:
   push:
-    branches: [upgrade/gs-experience-2026]
+    branches: [upgrade/gs-experience-2026, fix/gs-walkable-wood-showroom]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,16 +41,35 @@ jobs:
               await page.locator('#enter').click();
               await page.waitForFunction(()=>window.__gsTestScene && document.querySelector('#status').textContent==='Ready.',{},{timeout:60000});
               await page.waitForTimeout(4500);
-              const rooms=await page.evaluate(()=>GSShowroom.SERVICES.map(r=>({id:r.id,label:r.name+' · '+r.person,photo:r.photo})));
+              const rooms=await page.evaluate(()=>GSShowroom.SERVICES.map(r=>({id:r.id,label:r.name+' · '+r.person})));
               assert.equal(rooms.length,10);
               assert.equal(await page.evaluate(()=>Object.keys(__gsTestScene.doors).length),10);
               if(mobile)assert.equal(await page.locator('#joy').isVisible(),true);
+              const corridor=await page.evaluate(()=>{
+                const S=__gsTestScene;let p={x:0,z:5.55};
+                for(let i=0;i<320;i++)p=GSTourMath.moveWithCollision(p,0,-.05,.35,S.obstacles,S.room);
+                return p;
+              });
+              assert.ok(corridor.z < -10.4,'Entrance desks obstruct center corridor: '+JSON.stringify(corridor));
+              console.log((mobile?'mobile':'desktop')+' unobstructed entrance-to-rear walking lane PASS');
+              const wood=await page.evaluate(()=>{let count=0;__gsTestScene.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.bumpMap&&o.material.map?.image instanceof HTMLCanvasElement)count++;});return count;});
+              assert.ok(wood>30,'Expected textured wooden furniture meshes');
+              assert.equal(await page.locator('#apartmentConcept').count(),0);
+              assert.equal(await page.evaluate(()=>GSShowroom.SERVICES.some(r=>r.photo||r.source)),false);
+              console.log('Wood grain meshes:',wood);
+              await page.screenshot({path:'browser-results/'+(mobile?'mobile':'desktop')+'-entry.png'});
               for(const room of rooms){
                 await page.locator('#bMenu').click();
                 await page.getByRole('menuitem',{name:room.label,exact:true}).click();
                 await page.waitForFunction(id=>__gsTestScene.doors[id].userData.opened && !__gsTestScene.doors[id].userData.moving,room.id,{timeout:15000});
                 assert.ok(await page.evaluate(id=>Math.abs(__gsTestScene.doors[id].rotation.y)>1,room.id));
                 assert.equal(await page.evaluate(id=>__gsTestScene.obstacles.includes(__gsTestScene.doors[id].userData.barrier),room.id),false);
+                const reachable=await page.evaluate(id=>{
+                  const S=__gsTestScene,m=S.markers.find(v=>v.id===id),dir=Math.sign(m.x);let p={x:0,z:m.z};
+                  for(let i=0;i<92;i++)p=GSTourMath.moveWithCollision(p,dir*.05,0,.35,S.obstacles,S.room);
+                  return Math.abs(p.x-m.x)<.15;
+                },room.id);
+                assert.ok(reachable,room.id+' doorway must be reachable by walking');
                 await page.getByRole('button',{name:'Close door',exact:true}).click();
                 await page.waitForFunction(id=>!__gsTestScene.doors[id].userData.opened&&!__gsTestScene.doors[id].userData.moving,room.id,{timeout:15000});
                 assert.equal(await page.evaluate(id=>__gsTestScene.doors[id].rotation.y,room.id),0);
@@ -59,9 +78,6 @@ jobs:
                 await page.waitForFunction(id=>__gsTestScene.doors[id].userData.opened&&!__gsTestScene.doors[id].userData.moving,room.id,{timeout:15000});
                 console.log((mobile?'mobile':'desktop')+' '+room.id+' open-close-reopen and collision barrier PASS');
               }
-              const photos=await page.evaluate(async()=>Promise.all(GSShowroom.SERVICES.map(r=>new Promise(resolve=>{const img=new Image();const timer=setTimeout(()=>resolve({id:r.id,ok:false}),15000);img.onload=()=>{clearTimeout(timer);resolve({id:r.id,ok:img.naturalWidth>0})};img.onerror=()=>{clearTimeout(timer);resolve({id:r.id,ok:false})};img.src=r.photo;}))));
-              console.log('Photo load checks:',JSON.stringify(photos));
-              assert.ok(photos.every(p=>p.ok),'Room photo load failure');
               await page.screenshot({path:'browser-results/'+(mobile?'mobile':'desktop')+'.png'});
               await page.close();
             }
