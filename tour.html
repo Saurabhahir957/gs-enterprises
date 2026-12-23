@@ -256,7 +256,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       var roomId=id.slice(5), leaf=S.doors[roomId]; if(!leaf||leaf.userData.moving)return;
       stopGuided(); var next=forceOpen===true?true:!leaf.userData.opened; if(next===leaf.userData.opened)return;
       var barrier=leaf.userData.barrier;
-      if(!next && GSTourMath.circleHitsBox(player.x,player.z,RADIUS,[barrier]))return;
+      if(!next && GSTourMath.circleHitsBox(player.x,player.z,RADIUS,barrier))return;
       leaf.userData.moving=true; var from=leaf.rotation.y,to=next?leaf.userData.swing:0,startAt=performance.now();
       if(!next&&S.obstacles.indexOf(barrier)<0)S.obstacles.push(barrier);
       function swing(now){var p=Math.min(1,(now-startAt)/520);leaf.rotation.y=from+(to-from)*p*p*(3-2*p);if(p<1)requestAnimationFrame(swing);else{leaf.userData.moving=false;leaf.userData.opened=next;if(next){var i=S.obstacles.indexOf(barrier);if(i>=0)S.obstacles.splice(i,1);}updateDoorButton();}}
@@ -269,7 +269,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       guided = { i: 0 };
       $('#bTour').textContent = 'Stop tour';
       teleportTo(S.markers[0], 2.5);
-      tween.onDone = function () { guided.next = performance.now() + 1200; };
+      tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
     }
 
     // Menu of rooms
@@ -348,13 +348,13 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       if (!hit) return null;
       var x = Math.max(S.room.minX + RADIUS, Math.min(S.room.maxX - RADIUS, hit.point.x));
       var z = Math.max(S.room.minZ + RADIUS, Math.min(S.room.maxZ - RADIUS, hit.point.z));
-      if (GSTourMath.circleHitsBox(x, z, RADIUS, S.obstacles)) return null;
+      if (S.obstacles.some(function(b){return GSTourMath.circleHitsBox(x,z,RADIUS,b);})) return null;
       // Do not let a floor-click path cut through room walls or furniture.
       var dx = x - player.x, dz = z - player.z;
       var steps = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / 0.22));
       for (var i = 1; i <= steps; i++) {
         var px = player.x + dx * i / steps, pz = player.z + dz * i / steps;
-        if (GSTourMath.circleHitsBox(px, pz, RADIUS, S.obstacles)) return null;
+        if (S.obstacles.some(function(b){return GSTourMath.circleHitsBox(px,pz,RADIUS,b);})) return null;
       }
       return { x: x, z: z, yaw: GSTourMath.yawToward(player.x, player.z, x, z) };
     }
@@ -473,7 +473,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
           guided.next = null;
           guided.i = (guided.i + 1) % S.markers.length;
           teleportTo(S.markers[guided.i], 2.5);
-          tween.onDone = function () { guided.next = performance.now() + 1200; };
+          tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
         }
       } else {
         // Walk: keys plus joystick, in the direction the camera faces
