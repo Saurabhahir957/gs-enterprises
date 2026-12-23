@@ -1,0 +1,67 @@
+name: Pointer motion browser test
+on:
+  push:
+    branches: [main]
+    paths: [index.html, js/gs-motion.js, css/gs-motion.css, .github/workflows/gs-motion-test.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 >/tmp/gs-http.log 2>&1 &
+      - name: Verify motion and working controls
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            const p=await browser.newPage({viewport:{width:1440,height:900}});
+            await p.goto('http://127.0.0.1:8000/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+            await p.locator('#gs-cursor-ring').waitFor({state:'attached'});
+            const hero=p.locator('.gs-cinematic-hero');
+            await hero.hover({position:{x:100,y:100}});
+            await p.waitForFunction(()=>document.querySelector('.gs-cinematic-hero').classList.contains('gs-motion-active'));
+            assert.notEqual(await hero.evaluate(e=>e.style.getPropertyValue('--gs-x')),'0px');
+            await p.locator('#gs-3d-main').hover({position:{x:18,y:15}});
+            await p.waitForFunction(()=>document.querySelector('#gs-3d-main').classList.contains('gs-motion-active'));
+            assert.match(await p.locator('#gs-3d-main').getAttribute('href'),/tour\.html/);
+            await p.locator('.gs-approach-link').click();
+            assert.equal(await p.locator('#definitions').getAttribute('aria-hidden'),'false');
+            await p.keyboard.press('Escape');
+            assert.equal(await p.locator('#definitions').getAttribute('aria-hidden'),'true');
+            await p.locator('.sp>div').first().scrollIntoViewIfNeeded();
+            await p.locator('.sp>div').first().hover({position:{x:50,y:50}});
+            await p.waitForFunction(()=>document.querySelector('.sp>div').classList.contains('gs-motion-active'));
+            assert.notEqual(await p.locator('.sp>div').first().evaluate(e=>e.style.getPropertyValue('--gs-ry')),'0deg');
+            console.log('Desktop cursor, parallax, magnetic links, card tilt and approach PASS');
+            await p.close();
+            const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            await mobile.goto('http://127.0.0.1:8000/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+            await mobile.locator('#gs-cursor-ring').waitFor({state:'attached'});
+            await mobile.locator('.gs-cinematic-hero').tap({position:{x:20,y:20}});
+            assert.ok(await mobile.locator('.gs-motion-ripple').count()>0);
+            await mobile.locator('#bg').tap();
+            assert.equal(await mobile.locator('#bg').getAttribute('aria-expanded'),'true');
+            await mobile.locator('#bg').tap();
+            assert.equal(await mobile.locator('#bg').getAttribute('aria-expanded'),'false');
+            console.log('Mobile touch feedback and menu PASS');
+            await mobile.close();
+            const reduced=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'reduce'});
+            await reduced.goto('http://127.0.0.1:8000/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+            await reduced.locator('#gs-cursor-ring').waitFor({state:'attached'});
+            await reduced.locator('.gs-cinematic-hero').hover();
+            assert.equal(await reduced.locator('.gs-cinematic-hero').evaluate(e=>e.classList.contains('gs-motion-active')),false);
+            console.log('Reduced motion PASS');
+          }finally{await browser.close();}
+          JS
