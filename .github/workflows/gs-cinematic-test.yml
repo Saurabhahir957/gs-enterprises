@@ -1,0 +1,72 @@
+name: Cinematic experience smoke test
+on:
+  push:
+    branches: [feature/gs-cinematic-experience]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 >/tmp/gs-http.log 2>&1 &
+      - name: Test chapter controls, furniture and floor plan
+        run: |
+          mkdir -p browser-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            for(const [width,height] of [[390,844],[1440,900]]){
+              const p=await browser.newPage({viewport:{width,height},hasTouch:width<500,reducedMotion:'reduce'});
+              await p.goto('http://127.0.0.1:8000/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+              await p.locator('[data-cin-index="1"]').click();
+              assert.equal(await p.locator('.gs-cin-title').textContent(),'Every detail, your way.');
+              assert.equal(await p.locator('.gs-cin-cta').getAttribute('href'),'#configurator');
+              await p.locator('[data-cin-index="2"]').click();
+              assert.match(await p.locator('.gs-cin-cta').getAttribute('href'),/tour\.html/);
+              await p.locator('#gs-cinematic').scrollIntoViewIfNeeded();
+              await p.screenshot({path:'browser-results/cinematic-'+width+'.png'});
+              await p.locator('#gs-explode').click({timeout:30000});
+              assert.equal(await p.locator('#gs-explode').getAttribute('aria-pressed'),'true');
+              await p.locator('#gs-explode').click();
+              assert.equal(await p.locator('#gs-explode').getAttribute('aria-pressed'),'false');
+              await p.locator('#rs').click();
+              console.log('Cinematic chapters and furniture controls PASS '+width);
+              await p.close();
+            }
+            const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+            await p.goto('http://127.0.0.1:8000/tour.html?v=20261223-cinematic-v5',{waitUntil:'domcontentloaded',timeout:60000});
+            await p.locator('[data-q="low"]').click(); await p.locator('#enter').click();
+            await p.waitForFunction(()=>document.querySelector('#status').textContent==='Ready.',{},{timeout:60000});
+            await p.waitForTimeout(4500);
+            await p.locator('#bMap').click();
+            assert.equal(await p.locator('#gs-map-rooms button').count(),11);
+            await p.screenshot({path:'browser-results/floorplan.png'});
+            await p.locator('#gs-map-rooms button').filter({hasText:'Luxury living room'}).click();
+            await p.waitForFunction(()=>document.querySelector('#gs-location-name').textContent.includes('Luxury living room'));
+            await p.locator('#gs-room-info').click();
+            assert.equal(await p.locator('#ptitle').textContent(),'Luxury living room');
+            await p.locator('#pclose').click();
+            await p.locator('#bMap').click();
+            assert.equal(await p.locator('#gs-map-rooms button[aria-current="true"]').count(),1);
+            await p.keyboard.press('Escape');
+            assert.ok(!(await p.locator('#gs-floorplan').isVisible()));
+            console.log('Floor plan, selected room and room details PASS');
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-browser-results
+          path: browser-results/
+          if-no-files-found: ignore
