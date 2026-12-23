@@ -81,6 +81,23 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 #menu button{min-height:44px}
 #hud button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){#top{align-items:flex-start;gap:8px;padding:8px 10px}#top>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}#top .btn{margin:0;padding:6px 9px;font-size:10px;min-height:38px}#brand{max-width:105px;line-height:1.4}#menu{top:98px;max-height:calc(100dvh - 110px)}}
+/* Museum-style wayfinding; no photo overlays. */
+#gs-camera-fade{position:fixed;inset:0;background:#12100e;opacity:0;z-index:8;pointer-events:none}
+#gs-floorplan[hidden],#gs-location[hidden],#gs-room-info[hidden]{display:none}
+#gs-floorplan{position:fixed;z-index:16;right:12px;top:68px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;background:#1b1815f7;border:1px solid #b1845c88;box-shadow:0 12px 36px #0008;border-radius:7px;padding:14px}
+#gs-floorplan header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}#gs-floorplan header span{display:block;font-size:9px;color:#d6af84;letter-spacing:.17em}#gs-floorplan header strong{font:400 20px Georgia,serif}
+#gs-map-close{background:none;border:1px solid #ffffff30;color:#f1ece2;min-width:40px;min-height:40px;font-size:22px;cursor:pointer}
+#gs-map-rooms{display:grid;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:5px}
+#gs-map-rooms .gs-map-corridor{grid-column:2;grid-row:1/6;background:#a8744a28;border:1px dashed #b1845c66;display:grid;place-items:center;writing-mode:vertical-rl;color:#d6af84;font-size:10px}
+#gs-map-rooms button{min-height:55px;padding:7px 5px;border:1px solid #ffffff25;background:#2a2520;color:#f1ece2;text-align:left;cursor:pointer;letter-spacing:0;text-transform:none;font:500 12px Inter,system-ui,sans-serif;border-radius:3px}
+#gs-map-rooms button strong,#gs-map-rooms button small{display:block}#gs-map-rooms button small{font-size:10px;color:#c5b7a6;margin-top:3px}
+#gs-map-rooms button[aria-current=true]{background:#d6af84;color:#211811;border-color:#f5d9b7}#gs-map-rooms button[aria-current=true] small{color:#49311e}
+#gs-map-rooms .gs-map-entry{grid-column:1/4;text-align:center;min-height:38px}
+#gs-floorplan p{font-size:11px;color:#c5b7a6;margin:10px 0 0}
+#gs-location{position:fixed;z-index:9;top:70px;left:12px;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;padding:7px 10px;background:#191613df;border:1px solid #b1845c77;border-radius:4px;color:#f0d7bb;font-size:12px}
+#gs-room-info{background:#d6af84;color:#201710;border:0;padding:8px;min-height:34px;letter-spacing:0;text-transform:none;cursor:pointer}
+@media(max-width:560px){#gs-floorplan{top:108px;max-height:calc(100dvh - 165px)}#gs-location{top:108px;font-size:10px;padding:4px 7px}#gs-location-name{max-width:180px}#gs-room-info{min-height:32px}}
+@media(max-height:480px){#gs-floorplan{top:54px;max-height:calc(100dvh - 70px)}#gs-location{top:64px}#gs-map-rooms button{min-height:40px}}
 </style>
 <link rel="canonical" href="https://saurabhahir957.github.io/gs-enterprises/tour.html">
 </head>
@@ -93,11 +110,14 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     <a class="btn sm" href="index.html">2D site</a>
     <a class="btn sm" href="experience.html">Intro</a>
     <button class="btn sm" id="bMenu" aria-expanded="false" aria-controls="menu">Rooms</button>
-    <button class="btn sm" id="bTour">Guided tour</button>
+    <button class="btn sm" id="bTour" aria-pressed="false">Guided tour</button><button class="btn sm" id="bMap" type="button" aria-expanded="false" aria-controls="gs-floorplan">Floor plan</button>
   </div>
 </div>
 
 <div id="menu" role="menu"></div>
+<div id="gs-floorplan" hidden aria-label="Interactive floor plan"><header><div><span>G S ENTERPRISES</span><strong>Explore the residence</strong></div><button id="gs-map-close" type="button" aria-label="Close floor plan">×</button></header><div id="gs-map-rooms"></div><p>Choose any room to visit it. The highlighted room is your current location.</p></div>
+<div id="gs-location" hidden><span id="gs-location-name">Entrance lobby</span><button id="gs-room-info" type="button" hidden>Room details</button></div>
+<div id="gs-camera-fade" aria-hidden="true"></div>
 <div id="hover"></div>
 <div id="hint">Click the floor to walk · Drag to look · Use joystick or WASD · Tap doors to open/close</div>
 
@@ -141,8 +161,8 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-<script src="js/tour-math.js?v=20261223-polish-v4"></script>
-<script src="js/tour-scene.js?v=20261223-polish-v4"></script>
+<script src="js/tour-math.js?v=20261223-cinematic-v5"></script>
+<script src="js/tour-scene.js?v=20261223-cinematic-v5"></script>
 <script>
 (function () {
   'use strict';
@@ -279,14 +299,22 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     function startGuided() {
       guided = { i: 0 };
       $('#bTour').textContent = 'Stop tour'; $('#bTour').setAttribute('aria-pressed','true');
-      teleportTo(S.markers[0], 2.5);
+      goToMarker(S.markers[0], .65);
       tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
     }
 
     // Menu of rooms
     var menu = $('#menu');
-    function setRoomMenu(open,focus){menu.classList.toggle('o',open);$('#bMenu').setAttribute('aria-expanded',String(open));if(focus)$('#bMenu').focus();}
-    function goToMarker(m,dur){if(!m)return;if(S.doors[m.id]){selectedDoor=m.id;updateDoorButton();openDoor('door:'+m.id,true);}teleportTo(m,dur);}
+    function setRoomMenu(open,focus){if(open)setMap(false);menu.classList.toggle('o',open);$('#bMenu').setAttribute('aria-expanded',String(open));if(focus)$('#bMenu').focus();}
+    function goToMarker(m,dur){if(!m)return;if(S.doors[m.id]){selectedDoor=m.id;updateDoorButton();openDoor('door:'+m.id,true);}teleportTo(m,Math.max(.55,dur||.55));tween.cut=true;}
+    var mapPanel=$('#gs-floorplan'),mapButtons={},currentRoom=null,locationPanel=$('#gs-location'),locationName=$('#gs-location-name'),roomInfo=$('#gs-room-info'),fade=$('#gs-camera-fade');
+    function setMap(open){mapPanel.hidden=!open;$('#bMap').setAttribute('aria-expanded',String(open));if(open){menu.classList.remove('o');$('#bMenu').setAttribute('aria-expanded','false');}}
+    $('#bMap').onclick=function(){setMap(mapPanel.hidden);};$('#gs-map-close').onclick=function(){setMap(false);$('#bMap').focus();};
+    var mapGrid=$('#gs-map-rooms'),corridor=document.createElement('span');corridor.className='gs-map-corridor';corridor.textContent='PASSAGE';mapGrid.appendChild(corridor);
+    SVC.forEach(function(r){var b=document.createElement('button');b.type='button';b.style.gridColumn=r.wall==='west'?'1':'3';b.style.gridRow=String(1+Math.round((3.5-r.z)/3.5));var title=document.createElement('strong'),person=document.createElement('small');title.textContent=r.name;person.textContent=r.person;b.append(title,person);b.setAttribute('aria-current','false');b.onclick=function(){setMap(false);stopGuided();goToMarker(S.markers.find(function(m){return m.id===r.id;}),.55);};mapButtons[r.id]=b;mapGrid.appendChild(b);});
+    var entry=document.createElement('button');entry.className='gs-map-entry';entry.textContent='Entrance / Lobby';entry.onclick=function(){setMap(false);stopGuided();goToMarker(S.markers[0],.55);};mapGrid.appendChild(entry);
+    roomInfo.onclick=function(){if(currentRoom)openPanel(currentRoom.id);};
+    function updateLocation(){var room=null;if(Math.abs(player.x)>2.35){var side=player.x<0?'west':'east';room=SVC.find(function(r){return r.wall===side&&Math.abs(player.z-r.z)<(r.z===3.5?2.5:1.75);})||null;}if(room===currentRoom&& !locationPanel.hidden)return;currentRoom=room;locationPanel.hidden=false;locationName.textContent=room?room.name+' · '+room.person:'Entrance / central passage';roomInfo.hidden=!room;Object.keys(mapButtons).forEach(function(id){mapButtons[id].setAttribute('aria-current',String(!!room&&room.id===id));});}
     var hud = $('#hud');
     S.markers.forEach(function (m, i) {
       var b = document.createElement('button');
@@ -300,7 +328,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     };
     $('#bTour').onclick = function () { setRoomMenu(false); if (guided){stopGuided();tween=null;} else startGuided(); };
     document.addEventListener('pointerdown',function(e){if(menu.classList.contains('o')&&!menu.contains(e.target)&&!$('#bMenu').contains(e.target))setRoomMenu(false);});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('o'))setRoomMenu(false,true);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(menu.classList.contains('o'))setRoomMenu(false,true);if(!mapPanel.hidden){setMap(false);$('#bMap').focus();}}});
 
     var quick = [['Reception', 'reception'], ['Quotation desk', 'quote'], ['Living', 'living'], ['Kitchens', 'kitchen']];
     quick.forEach(function (q) {
@@ -477,19 +505,20 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
         if (t >= 1) { introDone = true; $('#hint').style.display = ''; }
       } else if (tween) {
         var tt = Math.min(1, (now - tween.t0) / tween.dur);
-        var k = GSTourMath.ease(tt);
+        var k = tween.cut?(tt<.5?0:1):GSTourMath.ease(tt);
+        if(tween.cut)fade.style.opacity=String(Math.sin(tt*Math.PI));
         player.x = tween.from.x + (tween.to.x - tween.from.x) * k;
         player.z = tween.from.z + (tween.to.z - tween.from.z) * k;
         player.yaw = tween.from.yaw + (tween.to.yaw - tween.from.yaw) * k;
         if (tt >= 1) {
-          var cb = tween.onDone; tween = null;
+          var cb = tween.onDone; tween = null; fade.style.opacity='0';
           if (cb) cb();
         }
       } else if (guided) {
         if (guided.next && now >= guided.next) {
           guided.next = null;
           guided.i = (guided.i + 1) % S.markers.length;
-          teleportTo(S.markers[guided.i], 2.5);
+          goToMarker(S.markers[guided.i], .65);
           tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
         }
       } else {
@@ -507,6 +536,8 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
         }
       }
 
+      if(!tween)fade.style.opacity='0';
+      if(introDone)updateLocation();
       applyCamera();
       renderer.render(S.scene, camera);
     }

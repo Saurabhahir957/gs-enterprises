@@ -1,0 +1,34 @@
+/* G S cinematic experience — original design, existing showroom concept imagery. */
+#gs-cinematic{--cin-accent:#d6af84;position:relative;padding:0;background:#151311;color:#f4ede4}
+.gs-cin-intro{padding:clamp(32px,7vw,100px) 6vw 32px;max-width:1100px}
+.gs-cin-kicker{font:600 11px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.22em;color:var(--cin-accent)}
+.gs-cin-intro h2{font:400 clamp(38px,6vw,92px)/1.02 Georgia,serif;letter-spacing:-.045em;text-transform:none;margin:14px 0}
+.gs-cin-intro p:last-child{color:#c7baad;max-width:590px}
+.gs-cin-track{position:relative}
+.gs-cin-stage{position:sticky;top:66px;height:calc(100svh - 66px);min-height:420px;overflow:hidden;background:#24201c;isolation:isolate}
+.gs-cin-stage .gs-cin-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.065);transition:opacity .65s,transform 1.2s;pointer-events:none}
+.gs-cin-stage .gs-cin-image.is-active{opacity:1;transform:scale(1)}
+.gs-cin-stage:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0c0be6,#0e0c0b66 60%,#0e0c0b22),linear-gradient(0deg,#0e0c0bdc,transparent 55%);z-index:1;pointer-events:none}
+.gs-cin-copy{position:absolute;z-index:2;left:6vw;right:6vw;top:50%;transform:translateY(-50%);max-width:600px}
+.gs-cin-copy h3{font:400 clamp(34px,6.2vw,96px)/1.03 Georgia,serif;text-transform:none;letter-spacing:-.04em;margin:14px 0}
+.gs-cin-copy p:not(.gs-cin-kicker){color:#e3d7ca;max-width:480px;font-size:clamp(13px,1.5vw,16px)}
+.gs-cin-copy a{display:inline-flex;margin-top:22px;padding:12px 18px;min-height:44px;align-items:center;background:#e2bc91;color:#241a12;text-decoration:none;font-weight:600;border-radius:3px}
+.gs-cin-bottom{position:absolute;z-index:3;bottom:24px;left:6vw;right:6vw;display:flex;justify-content:space-between;align-items:flex-end;gap:15px}
+.gs-cin-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.gs-cin-tabs button{background:#171512d9;border:1px solid #e3d5c755;color:#eee3d6;min-height:44px;padding:9px 12px;cursor:pointer;font:500 12px Inter,system-ui,sans-serif}
+.gs-cin-tabs button[aria-pressed=true]{background:#ead3b7;color:#211811;border-color:#ead3b7}
+.gs-cin-count{font:400 22px Georgia,serif;color:#ead3b7;white-space:nowrap}
+.gs-cin-progress{height:2px;background:#ffffff40;position:absolute;z-index:4;bottom:0;left:0;width:100%}
+.gs-cin-progress i{display:block;height:100%;background:#e2bc91;width:33.33%;transition:width .3s}
+.gs-cin-spacer{height:200svh;pointer-events:none}
+.gs-cin-credit{position:absolute;right:6vw;top:18px;color:#f0e4d6;font-size:10px;letter-spacing:.08em;z-index:2;text-align:right}
+#configurator .gs-config-intro{max-width:700px;margin:-8px 0 24px;color:var(--mute)}
+#configurator .cfg{border-radius:8px;overflow:hidden;border-color:#a8744a66}
+#configurator .pv{background:radial-gradient(ellipse at 50% 38%,#514538,#221e1b 52%,#100f0f);min-width:0}
+#configurator .gs-inspect-label{position:absolute;top:16px;left:16px;right:16px;color:#e4c8a9;letter-spacing:.12em;font-size:11px;pointer-events:none}
+#configurator .tb button{min-height:36px;border-radius:3px}
+#configurator .tb button[aria-pressed=true]{background:#e2bc91;color:#211811;border-color:#e2bc91}
+#configurator .gs-config-help{font-size:12px;color:var(--mute);margin-top:12px}
+@media(max-width:700px){.gs-cin-stage{height:calc(100svh - 66px);min-height:460px}.gs-cin-copy{top:43%;left:6vw;right:6vw}.gs-cin-stage:after{background:linear-gradient(90deg,#0e0c0bdc,#0e0c0b55),linear-gradient(0deg,#0e0c0bee,transparent 55%)}.gs-cin-bottom{bottom:16px;align-items:flex-start;flex-direction:column;gap:6px}.gs-cin-count{font-size:17px}.gs-cin-tabs button{padding:8px 10px}.gs-cin-credit{font-size:9px}.gs-cin-copy h3{font-size:clamp(33px,10vw,56px)}}
+@media(max-height:480px){.gs-cin-stage{min-height:340px}.gs-cin-copy{top:40%}.gs-cin-copy h3{font-size:34px}.gs-cin-bottom{flex-direction:row}.gs-cin-spacer{height:200vh}}
+@media(prefers-reduced-motion:reduce){.gs-cin-stage{position:relative;height: min(700px, 80svh)}.gs-cin-spacer{display:none}.gs-cin-stage .gs-cin-image,.gs-cin-progress i{transition:none}}
