@@ -81,3 +81,13 @@ td small{color:var(--mute)}
 .btn.busy .spinner{display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* Heritage account styling; auth behavior untouched. */
+:root{--bg:#191713;--bg2:#29231d;--bg3:#342b22;--ink:#f3ebde;--mute:#c3b6a4;--wood:#dfbd94;--wal:#9c7755;--line:#d6b89340}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;text-transform:none;letter-spacing:-.025em}
+.top{background:#191713f5}.brand{font-family:Inter,system-ui,sans-serif;font-weight:600}
+.card{border-radius:6px;border-color:#d6b89355;box-shadow:0 14px 36px #0003}
+input,select,textarea{border-radius:4px;border-color:#d6b89355}
+input::placeholder,textarea::placeholder{color:#9c8f7f}
+.btn,.pw button,.tabs button{font-family:Inter,system-ui,sans-serif;letter-spacing:.07em;border-radius:4px}
+.btn:hover{background:#efd0a9}.btn.ghost:hover{background:#ffffff0f}
