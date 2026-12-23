@@ -188,9 +188,20 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
  .fg-hero .fg-actions a{min-height:44px}
  .fg-definitions{overflow:auto;padding:18vh 8vw 6vh}.fg-back{position:fixed;top:5vh}
 }
-</style><link rel="stylesheet" href="css/gs-cinematic.css?v=20261223-cinematic-v5"></head><body>
+</style><link rel="stylesheet" href="css/gs-cinematic.css?v=20261223-cinematic-v6"><style id="gs-cinematic-hero-v6">
+.gs-cinematic-hero{isolation:isolate;border:1px solid #cfa97c55!important;border-radius:10px;overflow:hidden!important;background:#231b15!important}
+.gs-hero-photo{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#100c09f0 0%,#1c130ec7 38%,#1b130e22 100%),url(images/living.jpg) center 55%/cover;animation:gsHeroArrival 1.1s ease-out both;pointer-events:none}
+.gs-cinematic-hero .fg-canvas{opacity:.15}.gs-cinematic-hero .fg-copy{z-index:3}
+.gs-cinematic-hero .fg-title{font:400 clamp(42px,6.8vw,104px)/1.03 Georgia,serif;letter-spacing:-.047em}
+.gs-cinematic-hero .fg-title span{background:none;color:#f5e8d8;-webkit-text-fill-color:#f5e8d8}
+.gs-cinematic-hero .fg-lead{color:#eee0ce}.gs-cinematic-hero .fg-eyebrow{color:#edc9a2}
+.gs-cinematic-jump{display:inline-flex;align-items:center;min-height:44px;color:#f3d0a8;text-decoration:none;border-bottom:1px solid #d6af8488;font:600 12px Inter,system-ui,sans-serif}
+@keyframes gsHeroArrival{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+@media(max-width:700px){.gs-cinematic-hero .fg-title{font-size:clamp(36px,9.5vw,65px)}.gs-hero-photo{background-image:linear-gradient(90deg,#120e0ce8,#120e0c80),url(images/living.jpg)}}
+@media(prefers-reduced-motion:reduce){.gs-hero-photo{animation:none}}
+</style></head><body>
 <nav id="gs-main-nav" aria-label="Main navigation"><div class="l"><svg width="34" height="34" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#a8744a" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#f1ece2" font-style="italic">GS</text></svg>G S ENTERPRISES</div>
-<button id="bg" type="button" aria-controls="mn" aria-expanded="false"><span aria-hidden="true" class="gs-menu-icon">☰</span><span id="gs-menu-label">Menu</span></button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="tour.html?v=20261223-cinematic-v5" class="gs-nav-tour">3D SHOWROOM</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
+<button id="bg" type="button" aria-controls="mn" aria-expanded="false"><span aria-hidden="true" class="gs-menu-icon">☰</span><span id="gs-menu-label">Menu</span></button><ul id="mn"><li><a href="#home">HOME</a></li><li><a href="tour.html?v=20261223-cinematic-v6" class="gs-nav-tour">3D SHOWROOM</a></li><li><a href="#interiors">INTERIORS</a></li><li><a href="#outdoor">OUTDOOR</a></li><li><a href="services/">SERVICES</a></li><li><a href="#furniture">FURNITURE</a></li><li><a href="#studio">DESIGN STUDIO</a></li><li><a href="#projects">PROJECTS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#contact">CONTACT</a></li><li><a href="auth/login.html">ACCOUNT</a></li></ul></nav>
 <script>
 (function(){
   var nav=document.getElementById('gs-main-nav'), button=document.getElementById('bg'), menu=document.getElementById('mn'), label=document.getElementById('gs-menu-label');
@@ -211,27 +222,28 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
    <canvas class="fg-canvas" aria-hidden="true"></canvas>
    <div class="fg-nav-content">
     <a class="fg-brand" href="#home"><span class="fg-mark">GS</span> G S ENTERPRISES</a>
-    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-cinematic-v5">3D Showroom</a></div>
+    <div class="fg-navlinks"><a href="#interiors" data-fg-scroll>Interiors</a><a href="services/">Services</a><a href="tour.html?v=20261223-cinematic-v6">3D Showroom</a></div>
     <a class="fg-signin" href="auth/login.html">Sign in</a>
    </div>
   </div>
-  <div class="fg-panel">
+  <div class="fg-panel gs-cinematic-hero">
+   <div class="gs-hero-photo" aria-hidden="true"></div>
    <canvas class="fg-canvas" aria-hidden="true"></canvas>
    <div class="fg-copy">
     <p class="fg-eyebrow">CUSTOM CARPENTRY · FURNITURE · INTERIOR WORK</p>
-    <h1 id="hero-h" class="fg-title"><span>Spaces made</span><span>to feel like</span><span>yours.</span></h1>
+    <h1 id="hero-h" class="fg-title"><span>Crafted spaces.</span><span>Timeless wood.</span><span>Made for you.</span></h1>
     <p class="fg-lead">Thoughtfully planned interiors, custom-crafted furniture and precise installation — shaped around the way you live and work.</p>
     <div class="fg-actions">
-     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-cinematic-v5" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
+     <a class="fg-open gs-3d-main" id="gs-3d-main" href="tour.html?v=20261223-cinematic-v6" aria-label="Enter the interactive ten-room 3D showroom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z"/><path d="m2 7.5 10 5.5 10-5.5M12 13v9"/></svg> Enter 3D showroom <span aria-hidden="true">↗</span></a>
      <a class="fg-open" href="https://wa.me/919324355955?text=Hello%20G%20S%20ENTERPRISES%2C%20I%20would%20like%20a%20custom%20interior%20or%20furniture%20quotation.">Request a quote ↗</a>
-     <a class="fg-paper" href="#definitions">Read our approach →</a>
+     <a class="gs-cinematic-jump" href="#gs-cinematic">Explore cinematic design ↓</a><a class="fg-paper gs-approach-link" href="#definitions">Our approach →</a>
     </div>
     <div class="fg-foot"><span>© G S ENTERPRISES · NALASOPARA, VASAI, VIRAR & NAIGAON</span><span>CARPENTRY · CUSTOM FURNITURE · INTERIORS</span></div>
    </div>
   </div>
  </div>
 </section>
-<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-cinematic-v5" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
+<div class="gs-tour-entry" aria-label="Interactive showroom"><div><strong>Walk inside our 3D showroom</strong><span>10 furnished rooms · Open doors · Explore wooden furniture</span></div><a href="tour.html?v=20261223-cinematic-v6" class="gs-tour-link">OPEN 3D VIEW ↗</a></div>
 <section class="fg-definitions" id="definitions" aria-label="Our material approach">
  <a class="fg-back" href="#home">← Back</a>
  <div class="fg-def-column">
@@ -357,7 +369,7 @@ body>section:not(.fg-hero):not(.fg-definitions){padding-block:clamp(48px,8vw,108
       <a href="#interiors">Interiors</a>
       <a href="services/">Our services</a>
       <a href="#furniture">Custom furniture</a>
-      <a href="tour.html?v=20261223-cinematic-v5">3D showroom</a>
+      <a href="tour.html?v=20261223-cinematic-v6">3D showroom</a>
       <a href="#projects">Design gallery</a>
     </div>
     <div class="gs-footer-column">
@@ -528,4 +540,4 @@ b(25,.25,25,0,-.15,0,lawn);b(9,.22,8,0,.04,0,path);b(6.5,3,4,-1,1.6,-.5,stone);b
 const c=renderer.domElement;c.addEventListener("pointerdown",e=>{drag=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId)});c.addEventListener("pointermove",e=>{if(!drag)return;angle-=(e.clientX-x0)*.008;tilt=Math.max(.08,Math.min(.85,tilt+(e.clientY-y0)*.005));x0=e.clientX;y0=e.clientY;paint()});["pointerup","pointercancel","lostpointercapture"].forEach(t=>c.addEventListener(t,()=>drag=false));new ResizeObserver(resize).observe(box);new IntersectionObserver(e=>{visible=e[0].isIntersecting;loop()}).observe(box);document.addEventListener("visibilitychange",loop);resize();apply();status.textContent="Drag to rotate • Illustrative architecture and timber finishes."}catch(e){if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null}start.hidden=false;status.textContent="3D could not load on this device. Please contact us to discuss your space."}});
 document.querySelectorAll("[data-out]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.out;const mark=vs=>vs.forEach(v=>document.querySelector('[data-out="'+v+'"]').setAttribute("aria-pressed",String(v===a)));if(a==="day"||a==="night"){mode=a;mark(["day","night"])}else if(a==="oak"||a==="walnut"){finish=a;mark(["oak","walnut"])}else if(a==="rotate"){spin=!spin;b.setAttribute("aria-pressed",String(spin))}else{angle=.75;tilt=.34}apply()}));
 })();
-</script><script src="js/gs-cinematic.js?v=20261223-cinematic-v5" defer></script></body></html>
+</script><script src="js/gs-cinematic.js?v=20261223-cinematic-v6" defer></script></body></html>
