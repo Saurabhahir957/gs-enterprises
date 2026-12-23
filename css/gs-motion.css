@@ -1,0 +1,19 @@
+/* GS Motion: original, GPU-friendly pointer motion. No dependency on WebGL. */
+.gs-motion-surface{--gs-x:0px;--gs-y:0px;--gs-tx:0px;--gs-ty:0px;--gs-lx:50%;--gs-ly:50%}
+.gs-cinematic-hero.gs-motion-surface .gs-hero-photo{transform:translate3d(var(--gs-x),var(--gs-y),0) scale(1.13);animation:none;transition:transform .55s cubic-bezier(.16,1,.3,1);will-change:transform}
+.gs-cinematic-hero.gs-motion-surface .fg-copy{translate:var(--gs-tx) var(--gs-ty);transition:translate .5s cubic-bezier(.16,1,.3,1),opacity .2s}
+.gs-motion-glow{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--gs-lx) var(--gs-ly),#ffdcab39 0%,#e5a76b12 20%,transparent 47%);opacity:0;transition:opacity .4s;mix-blend-mode:screen}
+.gs-motion-active .gs-motion-glow{opacity:1}
+.gs-cin-stage.gs-motion-surface .gs-cin-image.is-active{transform:translate3d(var(--gs-x),var(--gs-y),0) scale(1.08);transition:opacity .65s,transform .55s cubic-bezier(.16,1,.3,1)}
+.gs-motion-card{--gs-rx:0deg;--gs-ry:0deg;--gs-z:0px;position:relative;isolation:isolate;transform-style:flat;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .35s!important}
+.gs-motion-card.gs-motion-active{transform:perspective(950px) rotateX(var(--gs-rx)) rotateY(var(--gs-ry)) translateZ(var(--gs-z))!important;box-shadow:0 16px 34px #0007;z-index:2}
+.gs-motion-card .gs-motion-glow{border-radius:inherit;z-index:4}
+.gs-magnetic{--gs-mx:0px;--gs-my:0px;translate:var(--gs-mx) var(--gs-my);transition:translate .35s cubic-bezier(.16,1,.3,1),background .25s,color .25s!important}
+.gs-magnetic.gs-motion-active{transition:translate .12s ease-out,background .25s,color .25s!important}
+.gs-motion-ripple{position:absolute;z-index:5;width:18px;height:18px;margin:-9px 0 0 -9px;border:1px solid #f7d9b4aa;border-radius:50%;pointer-events:none;animation:gsMotionRipple .7s ease-out forwards}
+@keyframes gsMotionRipple{from{transform:scale(.4);opacity:.8}to{transform:scale(8);opacity:0}}
+#gs-cursor-ring{position:fixed;top:0;left:0;width:30px;height:30px;z-index:99;border:1px solid #e5c49c88;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s,width .2s,height .2s;transform:translate3d(-100px,-100px,0);display:none}
+@media(pointer:fine) and (hover:hover){#gs-cursor-ring{display:block}#gs-cursor-ring.visible{opacity:1}#gs-cursor-ring.over-link{width:48px;height:48px;background:#e5c49c15}}
+.gs-motion-status{position:absolute;right:12px;bottom:10px;z-index:4;color:#e9d1b6;font:500 9px Inter,system-ui,sans-serif;letter-spacing:.1em;pointer-events:none}
+@media(max-width:700px){.gs-motion-status{display:none}}
+@media(prefers-reduced-motion:reduce){.gs-motion-card,.gs-magnetic,.gs-cinematic-hero .fg-copy,.gs-cinematic-hero .gs-hero-photo,.gs-cin-stage .gs-cin-image{transform:none!important;translate:none!important;transition:none!important}.gs-motion-glow,#gs-cursor-ring,.gs-motion-ripple{display:none!important}}
