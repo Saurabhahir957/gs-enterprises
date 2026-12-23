@@ -22,9 +22,7 @@
     "person": "Sandeep Yadav",
     "wall": "west",
     "z": 3.5,
-    "text": "Feature walls, seating, layered lighting and custom furniture.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035275/gs-showroom-reference-24245796.jpg",
-    "source": "https://www.pexels.com/photo/24245796/"
+    "text": "Feature walls, seating, layered lighting and custom furniture."
   },
   {
     "id": "bedroom",
@@ -32,9 +30,7 @@
     "person": "Saurabh Yadav",
     "wall": "west",
     "z": 0,
-    "text": "Headboard, bedside storage, fitted furniture and warm lighting.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035287/gs-showroom-reference-36777575.jpg",
-    "source": "https://www.pexels.com/photo/36777575/"
+    "text": "Headboard, bedside storage, fitted furniture and warm lighting."
   },
   {
     "id": "tv",
@@ -42,9 +38,7 @@
     "person": "Girja Devi",
     "wall": "west",
     "z": -3.5,
-    "text": "Media cabinetry, cable planning and feature wall finishes.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035413/gs-showroom-reference-24245798.jpg",
-    "source": "https://www.pexels.com/photo/24245798/"
+    "text": "Media cabinetry, cable planning and feature wall finishes."
   },
   {
     "id": "dining",
@@ -52,9 +46,7 @@
     "person": "Santosh Yadav",
     "wall": "west",
     "z": -7,
-    "text": "Dining furniture, coordinated finishes and crockery storage.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035419/gs-showroom-reference-4469149.jpg",
-    "source": "https://www.pexels.com/photo/4469149/"
+    "text": "Dining furniture, coordinated finishes and crockery storage."
   },
   {
     "id": "guest",
@@ -62,9 +54,7 @@
     "person": "Soni Yadav",
     "wall": "west",
     "z": -10.5,
-    "text": "Guest bedroom furniture, storage and comfortable lighting.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035445/gs-showroom-reference-36740614.jpg",
-    "source": "https://www.pexels.com/photo/36740614/"
+    "text": "Guest bedroom furniture, storage and comfortable lighting."
   },
   {
     "id": "kitchen",
@@ -72,9 +62,7 @@
     "person": "Siyaram Yadav",
     "wall": "east",
     "z": 3.5,
-    "text": "Cabinetry, work zones, countertops and fitted storage.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035423/gs-showroom-reference-36777557.jpg",
-    "source": "https://www.pexels.com/photo/36777557/"
+    "text": "Cabinetry, work zones, countertops and fitted storage."
   },
   {
     "id": "wardrobe",
@@ -82,9 +70,7 @@
     "person": "Shanti Devi",
     "wall": "east",
     "z": 0,
-    "text": "Full-height cabinetry, shelving and dressing storage.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035428/gs-showroom-reference-39383567.jpg",
-    "source": "https://www.pexels.com/photo/39383567/"
+    "text": "Full-height cabinetry, shelving and dressing storage."
   },
   {
     "id": "office",
@@ -92,9 +78,7 @@
     "person": "Sanjeev Yadav",
     "wall": "east",
     "z": -3.5,
-    "text": "Workstations, shelving and custom desk cabinetry.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035434/gs-showroom-reference-24245782.jpg",
-    "source": "https://www.pexels.com/photo/24245782/"
+    "text": "Workstations, shelving and custom desk cabinetry."
   },
   {
     "id": "custom",
@@ -102,9 +86,7 @@
     "person": "Neelu Yadav",
     "wall": "east",
     "z": -7,
-    "text": "Bespoke storage, cabinets and fitted furniture.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035440/gs-showroom-reference-7031843.jpg",
-    "source": "https://www.pexels.com/photo/7031843/"
+    "text": "Bespoke storage, cabinets and fitted furniture."
   },
   {
     "id": "family",
@@ -112,9 +94,7 @@
     "person": "Siyaram Yadav",
     "wall": "east",
     "z": -10.5,
-    "text": "Family seating, wall panels and flexible storage.",
-    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035450/gs-showroom-reference-36777892.jpg",
-    "source": "https://www.pexels.com/photo/36777892/"
+    "text": "Family seating, wall panels and flexible storage."
   }
 ];
   var ROOM_NAMES = SERVICES.map(function(r){return {id:r.id,name:r.person};});
@@ -172,6 +152,26 @@
     }, [5, 4]);
   }
 
+  // Fine continuous wood grain: locally generated material, not a room photograph.
+  function timberTex(THREE, seed, base) {
+    var tex=canvasTex(THREE,512,512,function(g,w,h){
+      var rand=rng(seed), phase=rand()*6.28, img=g.createImageData(w,h), p=img.data;
+      for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+        var u=x/w,v=y/h;
+        var bend=Math.sin(u*6.8+phase)*.013+Math.sin(u*17+phase+v*5)*.004;
+        var vein=Math.sin((v+bend)*260+Math.sin(u*4)*2);
+        var broad=Math.sin((v+bend)*34+Math.sin(u*5)*1.5);
+        var grain=(vein*.045+broad*.09+(rand()-.5)*.045);
+        if(vein>.96)grain-=.09;
+        var at=(y*w+x)*4;
+        for(var c=0;c<3;c++)p[at+c]=Math.max(0,Math.min(255,base[c]*(1+grain)));
+        p[at+3]=255;
+      }g.putImageData(img,0,0);
+    });
+    tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+    return tex;
+  }
+
   function marbleTex(THREE) {
     return canvasTex(THREE, 512, 512, function (g, w, h) {
       g.fillStyle = '#ece8e0'; g.fillRect(0, 0, w, h);
@@ -211,12 +211,13 @@
     scene.add(world);
 
     var woodT = woodTex(THREE), marbleT = marbleTex(THREE), plasterT = plasterTex(THREE);
+    var walnutT=timberTex(THREE,37,[117,76,48]), oakT=timberTex(THREE,71,[179,137,88]);
     var mats = {
       plaster: new THREE.MeshStandardMaterial({ map: plasterT, roughness: 0.95 }),
       ceiling: new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.95 }),
       floor: new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.5 }),
-      walnut: new THREE.MeshPhysicalMaterial({ color: 0x5a3d2b, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
-      oak: new THREE.MeshPhysicalMaterial({ color: 0xb88a5a, roughness: 0.5, clearcoat: 0.2 }),
+      walnut: new THREE.MeshPhysicalMaterial({ color: 0xffffff, map:walnutT, bumpMap:walnutT, bumpScale:.018, roughness: 0.46, clearcoat: 0.42, clearcoatRoughness: 0.32 }),
+      oak: new THREE.MeshPhysicalMaterial({ color: 0xffffff, map:oakT, bumpMap:oakT, bumpScale:.012, roughness: 0.48, clearcoat: 0.3 }),
       lacquer: new THREE.MeshPhysicalMaterial({ color: 0xf2eee6, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
       ivory: new THREE.MeshStandardMaterial({ color: 0xe9e2d3, roughness: 0.9 }),
       fabric: new THREE.MeshStandardMaterial({ map: fabricTex(THREE, '#8f877b'), roughness: 1 }),
@@ -243,8 +244,22 @@
       (parent || world).add(mesh);
       return mesh;
     }
+    var furnitureGeometryCache={};
+    function furnitureGeometry(w,h,d,mat){
+      var rounded=mat===mats.walnut||mat===mats.oak||mat===mats.fabric||mat===mats.fabricLight||mat===mats.lacquer||mat===mats.marble;
+      var r=Math.min(rounded?.035:0,w*.16,h*.16,d*.16);
+      if(r<.004)return new THREE.BoxGeometry(w,h,d);
+      var key=[w,h,d,r].join(':');if(furnitureGeometryCache[key])return furnitureGeometryCache[key];
+      var geo=new THREE.BoxGeometry(1,1,1,4,4,4), p=geo.attributes.position, n=geo.attributes.normal, dims=[w,h,d], inner=dims.map(function(v){return v/2-r;});
+      function axis(v,i){var sign=v<0?-1:1;var a=Math.abs(v);return a>.4?sign*dims[i]/2:a>.1?sign*inner[i]:0;}
+      for(var i=0;i<p.count;i++){
+        var q=[axis(p.getX(i),0),axis(p.getY(i),1),axis(p.getZ(i),2)], k=q.map(function(v,j){return Math.max(-inner[j],Math.min(inner[j],v));});
+        var v=new THREE.Vector3(q[0]-k[0],q[1]-k[1],q[2]-k[2]).normalize();
+        p.setXYZ(i,k[0]+r*v.x,k[1]+r*v.y,k[2]+r*v.z);n.setXYZ(i,v.x,v.y,v.z);
+      }p.needsUpdate=true;n.needsUpdate=true;geo.computeBoundingBox();return furnitureGeometryCache[key]=geo;
+    }
     function box(w, h, d, x, y, z, mat, parent, hot) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      var m = new THREE.Mesh(furnitureGeometry(w,h,d,mat), mat);
       m.position.set(x, y, z);
       return add(m, parent, hot);
     }
@@ -332,24 +347,20 @@
     sign.position.set(0, 3.4, 7.66);
     add(sign, null, 'logo');
 
-    // ---- Reception and quotation desks in the central entrance lobby ----
-    var recDesk = box(1.55, 1.0, 0.72, -1.08, 0.5, 2.25, mats.walnut, null, 'reception');
-    box(1.62, 0.05, 0.82, -1.08, 1.02, 2.25, mats.marble, null, 'reception');
-    contact(1.65, 0.9, -1.08, 2.25);
-    var recCard = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.48),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'RECEPTION', 'G S ENTERPRISES', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
-    recCard.position.set(-1.08, 1.48, 2.64);
-    add(recCard, null, 'reception');
-    obstacleFromBox(recDesk);
-
-    var quoteDesk = box(1.55, 1.0, 0.72, 1.08, 0.5, 2.25, mats.oak, null, 'quote');
-    box(1.62, 0.05, 0.82, 1.08, 1.02, 2.25, mats.marble, null, 'quote');
-    contact(1.65, 0.9, 1.08, 2.25);
-    var quoteCard = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.48),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'QUOTATION', 'TAP TO ENQUIRE', '#1e1d1b', '#e4b98a'), roughness: 0.6 }));
-    quoteCard.position.set(1.08, 1.48, 2.64);
-    add(quoteCard, null, 'quote');
-    obstacleFromBox(quoteDesk);
+    // Side-mounted reception desks; keep a continuous central walking lane.
+    function lobbyCounter(x, id, name, mat) {
+      var z=5.12;
+      var base=box(.94,1.02,.62,x,.51,z,mat,null,id);
+      box(1.02,.055,.72,x,1.045,z,mats.marble,null,id);
+      box(.88,.10,.03,x,.11,z-.33,mats.charcoal,null,id);
+      for(var i=0;i<8;i++)box(.045,.76,.045,x-.38+i*.108,.53,z-.33,mats.walnut,null,id);
+      var sign=new THREE.Mesh(new THREE.PlaneGeometry(.91,.29),new THREE.MeshStandardMaterial({map:labelTexture(THREE,name,'G S ENTERPRISES','#1e1d1b','#e4b98a'),roughness:.6}));
+      sign.position.set(x,1.38,z-.34); sign.rotation.y=Math.PI;add(sign,null,id);
+      // Countertop is the widest physical part.
+      obstacles.push({minX:x-.51,maxX:x+.51,minZ:z-.36,maxZ:z+.36});
+    }
+    lobbyCounter(-1.53,'reception','RECEPTION',mats.walnut);
+    lobbyCounter(1.53,'quote','QUOTATION',mats.oak);
 
     // Lobby project statement and a second permanent brand mark.
     var projectStatement = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72),
@@ -364,14 +375,9 @@
     waPanel.rotation.y = Math.PI;
     add(waPanel, null, 'whatsapp');
 
-    // ---- Gallery pedestal ----
-    var pedestal = box(1.2, 1.0, 1.2, 3, 0.5, -5.5, mats.marble, null, 'gallery');
-    contact(1.25, 1.25, 3, -5.5);
-    var frame = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0),
-      new THREE.MeshStandardMaterial({ map: labelTexture(THREE, 'PROJECT GALLERY', 'Concept renders', '#2b2623', '#f1ece2'), roughness: 0.6 }));
-    frame.position.set(3, 1.9, -5.5 + 0.61);
-    add(frame, null, 'gallery');
-    obstacleFromBox(pedestal);
+    // Rear gallery sign is wall-mounted so no display pedestal blocks the rooms.
+    var frame=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.7),new THREE.MeshStandardMaterial({map:labelTexture(THREE,'PROJECT GALLERY','Explore designs','#2b2623','#f1ece2'),roughness:.6}));
+    frame.position.set(1.18,1.55,-11.8);add(frame,null,'gallery');
 
     // ---- Service bays: built in local coordinates (wall at z = 0, room at +z) ----
     function bay(svc) {
@@ -389,15 +395,16 @@
         add(brandedRoomPlaque, g, id);
       }
       add(lbl, g, id);
-      var photoMat=new THREE.MeshBasicMaterial({color:0x34302b}); var photoFrame=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.9),photoMat); photoFrame.position.set(0,2.15,.4); add(photoFrame,g,id); var loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous'); loader.load(svc.photo,function(tex){tex.encoding=THREE.sRGBEncoding;photoMat.map=tex;photoMat.color.set(0xffffff);photoMat.needsUpdate=true;},undefined,function(){});
       if ((svc.id === 'living' || svc.id === 'family')) {
         // Sofa: body, cushions, back cushions, legs; coffee table with a marble top
-        box(2.2, 0.32, 0.9, 0, 0.3, 1.5, mats.fabric, g, id);
+        box(2.2, 0.20, 0.94, 0, 0.19, 1.5, mats.walnut, g, id);
+        box(2.2, 0.32, 0.9, 0, 0.38, 1.5, mats.fabric, g, id);
         [-0.55, 0.55].forEach(function (x) { box(1.0, 0.14, 0.8, x, 0.52, 1.5, mats.fabricLight, g, id); });
         box(2.2, 0.55, 0.18, 0, 0.7, 1.92, mats.fabric, g, id);
         [-0.55, 0.55].forEach(function (x) { box(0.9, 0.36, 0.14, x, 0.85, 1.85, mats.fabricLight, g, id); });
         box(0.2, 0.5, 0.9, -1.15, 0.45, 1.5, mats.fabric, g, id);
         box(0.2, 0.5, 0.9, 1.15, 0.45, 1.5, mats.fabric, g, id);
+        [-1.15,1.15].forEach(function(x){box(.22,.075,.93,x,.74,1.5,mats.walnut,g,id);});
         [[-1, 1.1], [1, 1.1], [-1, 1.9], [1, 1.9]].forEach(function (p) { cyl(0.03, 0.14, p[0] * 0.95, 0.07, p[1], mats.walnut, g, id); });
         contact(2.4, 1.1, 0, 1.5, g);
         // Upholstered rug, walnut feature wall, vertical fluting and floor lamp.
@@ -406,7 +413,8 @@
         for(var lf=-5;lf<=5;lf++) box(0.035,2.35,0.035,lf*0.28,1.48,0.23,mats.oak,g,id);
         cyl(0.035,1.9,-1.45,0.95,2.7,mats.metal,g,id);
         cyl(0.24,0.05,-1.45,1.95,2.7,mats.ivory,g,id);
-        box(1.1, 0.06, 0.6, 0, 0.42, 3.0, mats.marble, g, id);
+        box(1.1, 0.075, 0.6, 0, 0.42, 3.0, mats.walnut, g, id);
+        box(1.02,.04,.52,0,.19,3,mats.oak,g,id);
         [[-0.45, 2.75], [0.45, 2.75], [-0.45, 3.25], [0.45, 3.25]].forEach(function (p) { cyl(0.03, 0.38, p[0], 0.2, p[1], mats.walnut, g, id); });
         contact(1.2, 0.7, 0, 3.0, g);
       } else if ((svc.id === 'bedroom' || svc.id === 'guest')) {
@@ -418,6 +426,9 @@
         box(0.8, 0.12, 0.42, 0.5, 0.6, 0.45, mats.fabricLight, g, id);
         box(0.55, 0.45, 0.4, -1.5, 0.23, 0.35, mats.walnut, g, id);
         box(0.55, 0.45, 0.4, 1.5, 0.23, 0.35, mats.walnut, g, id);
+        [-1.5,1.5].forEach(function(x){for(var j=0;j<2;j++){box(.49,.19,.028,x,.13+j*.22,.57,mats.oak,g,id);box(.19,.025,.045,x,.15+j*.22,.6,mats.metal,g,id);}});
+        box(2.25,.42,.09,0,.34,2.22,mats.walnut,g,id);
+        box(2.05,.08,1.04,0,.62,1.68,mats.fabricLight,g,id);
         contact(2.6, 2.2, 0, 1.2, g);
         // Full-width upholstered headboard, fluted walnut panel and bedside pendants.
         box(2.9,2.25,0.08,0,1.55,0.18,mats.walnut,g,id);
@@ -427,7 +438,8 @@
         [-1.5,1.5].forEach(function(x){cyl(0.025,0.38,x,2.65,0.1,mats.metal,g,id);cyl(0.14,0.08,x,2.42,0.1,mats.led,g,id);});
       } else if (svc.id === 'tv') {
         // TV wall: walnut slatted panel, lacquered unit with handles, glossy TV
-        box(2.6, 0.5, 0.45, 0, 0.25, 0.4, mats.lacquer, g, id);
+        box(2.6, 0.5, 0.45, 0, 0.25, 0.4, mats.walnut, g, id);
+        [-.85,0,.85].forEach(function(x){box(.8,.40,.04,x,.26,.65,mats.oak,g,id);});
         for (var i = -4; i <= 4; i++) box(0.08, 2.2, 0.06, i * 0.3, 1.5, 0.12, mats.walnut, g, id);
         box(1.6, 0.9, 0.05, 0, 1.5, 0.35, mats.tv, g, id);
         for (var h = -1; h <= 1; h += 2) box(0.4, 0.02, 0.02, h * 0.55, 0.48, 0.65, mats.metal, g, id);
@@ -444,8 +456,11 @@
           box(0.5, 0.02, 0.02, x, 0.7, 0.64, mats.metal, g, id);
         });
         box(3.08, 0.04, 0.66, 0, 0.92, 0.32, mats.marble, g, id);
-        box(3.0, 0.8, 0.35, 0, 2.1, 0.18, mats.oak, g, id);
-        box(2.0, 0.9, 0.9, 0, 0.45, 2.2, mats.charcoal, g, id);
+        box(3.0, 0.8, 0.35, 0, 2.1, 0.18, mats.walnut, g, id);
+        [-1.11,-.37,.37,1.11].forEach(function(x){box(.70,.73,.035,x,2.1,.38,mats.oak,g,id);box(.19,.022,.038,x,1.80,.405,mats.metal,g,id);});
+        box(2.95,.025,.06,0,1.66,.39,mats.led,g,id);
+        box(2.0, 0.9, 0.9, 0, 0.45, 2.2, mats.walnut, g, id);
+        for(var isl=-4;isl<=4;isl++)box(.035,.77,.035,isl*.21,.46,2.67,mats.oak,g,id);
         box(2.1, 0.04, 1.0, 0, 0.92, 2.2, mats.marble, g, id);
         // Sink, mixer tap, induction hob, oven front and integrated tall fridge.
         box(0.72,0.055,0.42,-0.75,0.97,0.34,mats.charcoal,g,id);
@@ -475,10 +490,13 @@
       } else if (svc.id === 'dining') {
         // Dedicated dining room with a six-seat walnut dining set and crockery cabinet.
         box(2.5, 0.08, 1.15, 0, 0.78, 1.45, mats.walnut, g, id);
+        [-.9,.9].forEach(function(x){[-.42,.42].forEach(function(z){box(.095,.73,.095,x,.365,1.45+z,mats.walnut,g,id);});});
+        box(2.1,.11,.08,0,.66,1.0,mats.oak,g,id);
+        box(2.1,.11,.08,0,.66,1.9,mats.oak,g,id);
         [[-1.0,0.85],[-1.0,2.05],[1.0,0.85],[1.0,2.05]].forEach(function(p){
           box(0.55,0.08,0.52,p[0],0.48,p[1],mats.fabricLight,g,id);
           box(0.55,0.55,0.08,p[0],0.78,p[1]+0.28,mats.oak,g,id);
-          cyl(0.035,0.42,p[0],0.21,p[1],mats.walnut,g,id);
+          [-.2,.2].forEach(function(dx){[-.18,.18].forEach(function(dz){box(.05,.44,.05,p[0]+dx,.22,p[1]+dz,mats.walnut,g,id);});});
         });
         box(2.2,1.9,0.5,0,0.95,0.38,mats.walnut,g,id);
         box(2.0,0.08,0.54,0,1.75,0.65,mats.marble,g,id);
@@ -490,14 +508,17 @@
           box(0.88,2.48,0.035,cd*0.92,1.38,0.69,mats.oak,g,id);
           box(0.025,0.55,0.04,cd*0.92+(cd<0?0.32:-0.32),1.38,0.72,mats.metal,g,id);
         }
-        box(2.8,0.72,0.55,0,0.36,2.0,mats.lacquer,g,id);
+        box(2.8,0.72,0.55,0,0.36,2.0,mats.walnut,g,id);
+        [-.9,0,.9].forEach(function(x){box(.85,.61,.035,x,.36,2.29,mats.oak,g,id);box(.26,.025,.04,x,.57,2.32,mats.metal,g,id);});
         box(2.9,0.05,0.62,0,0.75,2.0,mats.marble,g,id);
         box(2.2,0.08,0.3,0,2.35,0.12,mats.oak,g,id);
         contact(3.0,2.6,0,1.2,g);
       } else if (svc.id === 'office') {
         // Desk with metal legs, monitor, chair
-        box(2.0, 0.05, 0.8, 0, 0.75, 0.9, mats.oak, g, id);
-        [[-0.9, 0.5], [0.9, 0.5], [-0.9, 1.3], [0.9, 1.3]].forEach(function (p) { cyl(0.025, 0.73, p[0], 0.37, p[1], mats.metal, g, id); });
+        box(2.0, 0.065, 0.8, 0, 0.75, 0.9, mats.walnut, g, id);
+        box(.53,.64,.70,.67,.35,.91,mats.walnut,g,id);
+        for(var j=0;j<3;j++){box(.47,.19,.035,.67,.14+j*.21,1.28,mats.oak,g,id);box(.22,.024,.04,.67,.17+j*.21,1.31,mats.metal,g,id);}
+        [[-0.9, 0.5], [0.9, 0.5], [-0.9, 1.3], [0.9, 1.3]].forEach(function (p) { box(.07,.73,.07,p[0],.37,p[1],mats.walnut,g,id); });
         box(0.6, 0.36, 0.03, 0, 1.0, 0.45, mats.tv, g, id);
         cyl(0.04, 0.02, 0, 0.78, 0.7, mats.metal, g, id);
         box(0.6, 0.08, 0.55, 0, 0.5, 1.9, mats.fabric, g, id);
@@ -516,11 +537,15 @@
     SERVICES.forEach(function (svc) {
       var g2 = bay(svc);
       g2.updateMatrixWorld(true);
-      var b2 = new THREE.Box3().setFromObject(g2);
-      obstacles.push({ minX: b2.min.x, maxX: b2.max.x, minZ: b2.min.z, maxZ: b2.max.z });
+      g2.traverse(function(mesh){
+        if(!mesh.isMesh||mesh.geometry===contactGeo)return;
+        var b2=new THREE.Box3().setFromObject(mesh);
+        if(b2.max.y<.12||b2.min.y>1.65||b2.max.x-b2.min.x<.09||b2.max.z-b2.min.z<.09)return;
+        obstacles.push({minX:b2.min.x,maxX:b2.max.x,minZ:b2.min.z,maxZ:b2.max.z});
+      });
     });
 
-    // ---- Central corridor partitions: eight separate furnished rooms ----
+    // ---- Central corridor partitions: ten separate furnished rooms ----
     function buildRoomPartition(side, rooms) {
       var wallX = side === 'west' ? -2.15 : 2.15;
       var half = 0.78, openings = rooms.map(function(r){return r.z;}).sort(function(a,b){return a-b;});
@@ -544,7 +569,8 @@
         box(0.24,0.14,1.68,wallX,2.62,r.z,mats.walnut);
         var leaf=new THREE.Group();
         leaf.position.set(wallX,0,r.z-half);
-        box(0.10,2.48,1.56,0,1.24,0.78,mats.oak,leaf,'door:'+r.id);
+        box(0.10,2.48,1.56,0,1.24,0.78,mats.walnut,leaf,'door:'+r.id);
+        [-.057,.057].forEach(function(x){[.33,.92,1.66,2.19].forEach(function(y){box(.028,.37,1.28,x,y,.78,mats.oak,leaf,'door:'+r.id);});});
         box(0.035,0.48,0.045,side==='west'?0.08:-0.08,1.25,1.34,mats.metal,leaf,'door:'+r.id);
         world.add(leaf); doors[r.id]=leaf; leaf.userData.swing=side==='west'?-Math.PI/2:Math.PI/2; leaf.userData.opened=false; var barrier={minX:wallX-.12,maxX:wallX+.12,minZ:r.z-half,maxZ:r.z+half}; obstacles.push(barrier); leaf.userData.barrier=barrier;
         var person=ROOM_NAMES.filter(function(n){return n.id===r.id;})[0];
@@ -559,7 +585,7 @@
     }
     buildRoomPartition('west',SERVICES.filter(function(r){return r.wall==='west';}));
     buildRoomPartition('east',SERVICES.filter(function(r){return r.wall==='east';}));
-    // Cross-walls separate each room from its neighbours, creating a genuine eight-room flat.
+    // Cross-walls separate each room from its neighbours, creating a ten-room residence.
     [1.75,-1.75,-5.25,-8.75].forEach(function(z){
       var westWall=box(7.85,WALL_H,0.22,-6.075,WALL_H/2,z,mats.plaster);
       var eastWall=box(7.85,WALL_H,0.22,6.075,WALL_H/2,z,mats.plaster);
@@ -569,10 +595,10 @@
     // ---- Teleport markers (floor discs) and where the camera stands for each ----
     var markers = [
       { id: 'entrance', label: 'Entrance lobby', x: 0, z: 4.6, look: [0, 0] },
-      { id: 'reception', label: 'Reception', x: -0.92, z: 4.25, look: [-1.08, 2.25] },
-      { id: 'quote', label: 'Quotation desk', x: 0.92, z: 4.25, look: [1.08, 2.25] },
+      { id: 'reception', label: 'Reception', x: -0.85, z: 4.02, look: [-1.53, 5.12] },
+      { id: 'quote', label: 'Quotation desk', x: 0.85, z: 4.02, look: [1.53, 5.12] },
       ...SERVICES.map(function(r){var x=r.wall==='west'?-4.6:4.6;return {id:r.id,label:r.name+' · '+r.person,x:x,z:r.z,look:[r.wall==='west'?-10:10,r.z]};}),
-      { id: 'gallery', label: 'Project gallery', x: 3.2, z: -4.0, look: [3, -5.5] }
+      { id: 'gallery', label: 'Project gallery', x: 0, z: -10.8, look: [1.18, -11.8] }
     ];
     var discGeo = new THREE.CircleGeometry(0.4, 32);
     markers.forEach(function (m, i) {
