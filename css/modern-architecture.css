@@ -121,3 +121,19 @@ body:has(main) .btn.f{background:#292923;color:#fff}
 body:has(main) .btn:hover{background:#947354;color:#fff;border-color:#947354}
 body:has(main) footer{background:#24251f;color:#d5d0c6;padding:34px 5vw}
 body:has(main) footer a{color:#eee9df}
+
+/* GS Heritage service pages — shared editorial identity. */
+body:has(main){--bg:#191713;--bg2:#24201b;--ink:#f3ebde;--wood:#ceab83;--mute:#bdb0a0;--line:#d6b89332;background:#191713;color:#f3ebde;font-family:Inter,system-ui,sans-serif}
+body:has(main) header{background:#191713f5;border-color:#d3b68f44}
+body:has(main) header a,body:has(main) a{color:#f3ebde}
+body:has(main) main{padding-top:10px}
+body:has(main) h1,body:has(main) h2,body:has(main) h3{font-family:Georgia,serif;font-weight:400;text-transform:none;letter-spacing:-.035em;color:#f3ebde}
+body:has(main) h1{font-size:clamp(42px,7vw,88px)}
+body:has(main) h2:after{background:#ceab83}
+body:has(main) .crumb,body:has(main) .crumb a,body:has(main) .lead,body:has(main) figcaption,body:has(main) ul.inc,body:has(main) ol.steps span,body:has(main) details p{color:#c9bba9}
+body:has(main) figure{background:#29231d;border:1px solid #d1ac7f44;border-radius:5px;overflow:hidden}
+body:has(main) .grid>div,body:has(main) ol.steps li{background:#29231d;color:#f3ebde;border-color:#d1ac7f44}
+body:has(main) ol.steps{background:transparent;gap:8px}
+body:has(main) details{border-color:#d1ac7f44}body:has(main) summary{color:#f3ebde}
+body:has(main) .btn{color:#f3ebde;border-color:#d1ac7f88;border-radius:3px}body:has(main) .btn.f{background:#dfbd94;color:#241b13;border-color:#dfbd94}
+body:has(main) footer{background:#110f0c;color:#c5b39e}
