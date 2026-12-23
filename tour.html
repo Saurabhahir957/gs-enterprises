@@ -93,15 +93,9 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   </div>
 </div>
 
-<aside id="apartmentConcept" aria-label="New apartment interior concept">
-  <img src="images/gs-apartment-concept.png" alt="Isometric 3D concept showing a furnished living room, kitchen, dining area and bedroom">
-  <strong>NEW APARTMENT CONCEPT</strong>
-  <a href="https://blendstra.com/studio?workspace=wsp_edc28449176c71e844f8a1352a30bd61c26bc87a&project=84a88e5b-fcde-4e42-a3ec-650f719e6c19&version=version_d2092f6d250c995ffefb7576be829222d209ef920dd2538e9df8f4c27b71c543" target="_blank" rel="noopener">Open saved 3D model ↗</a>
-  <small>Concept preview. Blendstra sign-in or access may be required.</small>
-</aside>
 <div id="menu" role="menu"></div>
 <div id="hover"></div>
-<div id="hint">Click clear floor to walk · Drag to look · WASD / arrows · Click doors to open or close</div>
+<div id="hint">Click the floor to walk · Drag to look · Use joystick or WASD · Tap doors to open/close</div>
 
 <div id="hud"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
@@ -174,7 +168,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   window.GS_SERVICE_TEXT = {};
   var SVC = window.GSShowroom ? window.GSShowroom.SERVICES : [];
   SVC.forEach(function (s) {
-    INFO[s.id] = { title: s.name, body: '<p>' + s.text + '</p><p class="note">Illustrative 3D showroom. Reference photographs are stock images, not completed G S ENTERPRISES projects.</p><img style="width:100%;max-height:40vh;object-fit:contain" alt="Room reference photograph" src="' + s.photo + '"><p><a href="' + s.source + '" target="_blank" rel="noopener" style="color:#e4b98a">Photo source: Pexels</a></p>', acts: [['Get a quotation', 'index.html#contact', false], ['See the gallery', 'index.html#projects', false]] };
+    INFO[s.id] = { title: s.name, body: '<p>' + s.text + '</p><p class="note">Interactive 3D furniture concept with oak and walnut grain finishes. Final materials and dimensions are confirmed during quotation.</p>', acts: [['Get a quotation', 'index.html#contact', false], ['See the gallery', 'index.html#projects', false]] };
   });
 
   function openPanel(id) {
@@ -341,10 +335,12 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      var hits = raycaster.intersectObjects(S.hotspots, true);
+      var hits = raycaster.intersectObjects(S.scene.children, true);
       for (var i = 0; i < hits.length; i++) {
         var o = hits[i].object;
+        if (!o.visible || (o.material && o.material.transparent && o.material.opacity < 0.4)) continue;
         if (o.userData && o.userData.hotspot) return { id: o.userData.hotspot, dist: hits[i].distance };
+        if (o.isMesh) break;
       }
       return null;
     }
@@ -352,7 +348,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     function groundPoint(clientX, clientY) {
       if (!S.floor) return null;
       var rect = canvas.getBoundingClientRect();
-      var ndc = new THREE.Vector2(
+      var ndc = locked ? center : new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1
       );
@@ -414,7 +410,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       if (hit) { openPanel(hit.id); return; }
       var destination = groundPoint(e.clientX, e.clientY);
       if (destination) { stopGuided(); teleportTo(destination, 0.9); return; }
-      if (!isTouch && !locked) canvas.requestPointerLock && canvas.requestPointerLock();
+      // Drag to look around; never trap the cursor on an unsuccessful floor click.
     });
     canvas.addEventListener('pointercancel', function () { down = null; dragging = false; });
 
