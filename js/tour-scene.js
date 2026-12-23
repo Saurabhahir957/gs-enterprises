@@ -16,26 +16,108 @@
 
   // Same wording as the service cards on index.html.
   var SERVICES = [
-    { id: 'living', name: 'Luxury living room', text: 'Feature walls, fluted panels, sofa and layered lighting.', wall: 'west', z: 3.5 },
-    { id: 'bedroom', name: 'Master bedroom', text: 'Upholstered bed, headboard feature, bedside tables and warm light.', wall: 'west', z: -1 },
-    { id: 'tv', name: 'TV unit room', text: 'Walnut media wall, fluted panels and integrated storage.', wall: 'west', z: -5.5 },
-    { id: 'dining', name: 'Dining room', text: 'Custom dining table, upholstered chairs and crockery storage.', wall: 'west', z: -10 },
-    { id: 'kitchen', name: 'Modular kitchen', text: 'Full-height cabinets, countertop, sink, hob and storage.', wall: 'east', z: 3.5 },
-    { id: 'wardrobe', name: 'Walk-in wardrobe', text: 'Floor-to-ceiling wardrobes, dressing mirror and fitted storage.', wall: 'east', z: -1 },
-    { id: 'office', name: 'Study and office', text: 'Workstation, shelving, desk and storage cabinetry.', wall: 'east', z: -5.5 },
-    { id: 'custom', name: 'Custom furniture studio', text: 'Made-to-measure furniture, shoe storage and bespoke cabinets.', wall: 'east', z: -10 }
-  ];
-
-  var ROOM_NAMES = [
-    { id: 'living', name: 'Sandeep Yadav' },
-    { id: 'bedroom', name: 'Saurabh yadav' },
-    { id: 'tv', name: 'GIRJA DEVI' },
-    { id: 'kitchen', name: 'SIYARAM YADAV' },
-    { id: 'wardrobe', name: 'SHANTI DEVI' },
-    { id: 'office', name: 'SANJEEV YADAV' },
-    { id: 'dining', name: 'SANTOSH YADAV' },
-    { id: 'custom', name: 'NEELU YADAV' }
-  ];
+  {
+    "id": "living",
+    "name": "Luxury living room",
+    "person": "Sandeep Yadav",
+    "wall": "west",
+    "z": 3.5,
+    "text": "Feature walls, seating, layered lighting and custom furniture.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035275/gs-showroom-reference-24245796.jpg",
+    "source": "https://www.pexels.com/photo/24245796/"
+  },
+  {
+    "id": "bedroom",
+    "name": "Master bedroom",
+    "person": "Saurabh Yadav",
+    "wall": "west",
+    "z": 0,
+    "text": "Headboard, bedside storage, fitted furniture and warm lighting.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035287/gs-showroom-reference-36777575.jpg",
+    "source": "https://www.pexels.com/photo/36777575/"
+  },
+  {
+    "id": "tv",
+    "name": "Media lounge",
+    "person": "Girja Devi",
+    "wall": "west",
+    "z": -3.5,
+    "text": "Media cabinetry, cable planning and feature wall finishes.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035413/gs-showroom-reference-24245798.jpg",
+    "source": "https://www.pexels.com/photo/24245798/"
+  },
+  {
+    "id": "dining",
+    "name": "Dining room",
+    "person": "Santosh Yadav",
+    "wall": "west",
+    "z": -7,
+    "text": "Dining furniture, coordinated finishes and crockery storage.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035419/gs-showroom-reference-4469149.jpg",
+    "source": "https://www.pexels.com/photo/4469149/"
+  },
+  {
+    "id": "guest",
+    "name": "Guest bedroom",
+    "person": "Soni Yadav",
+    "wall": "west",
+    "z": -10.5,
+    "text": "Guest bedroom furniture, storage and comfortable lighting.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035445/gs-showroom-reference-36740614.jpg",
+    "source": "https://www.pexels.com/photo/36740614/"
+  },
+  {
+    "id": "kitchen",
+    "name": "Modular kitchen",
+    "person": "Siyaram Yadav",
+    "wall": "east",
+    "z": 3.5,
+    "text": "Cabinetry, work zones, countertops and fitted storage.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035423/gs-showroom-reference-36777557.jpg",
+    "source": "https://www.pexels.com/photo/36777557/"
+  },
+  {
+    "id": "wardrobe",
+    "name": "Walk-in wardrobe",
+    "person": "Shanti Devi",
+    "wall": "east",
+    "z": 0,
+    "text": "Full-height cabinetry, shelving and dressing storage.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035428/gs-showroom-reference-39383567.jpg",
+    "source": "https://www.pexels.com/photo/39383567/"
+  },
+  {
+    "id": "office",
+    "name": "Study and office",
+    "person": "Sanjeev Yadav",
+    "wall": "east",
+    "z": -3.5,
+    "text": "Workstations, shelving and custom desk cabinetry.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035434/gs-showroom-reference-24245782.jpg",
+    "source": "https://www.pexels.com/photo/24245782/"
+  },
+  {
+    "id": "custom",
+    "name": "Custom storage studio",
+    "person": "Neelu Yadav",
+    "wall": "east",
+    "z": -7,
+    "text": "Bespoke storage, cabinets and fitted furniture.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035440/gs-showroom-reference-7031843.jpg",
+    "source": "https://www.pexels.com/photo/7031843/"
+  },
+  {
+    "id": "family",
+    "name": "Family lounge",
+    "person": "Siyaram Yadav",
+    "wall": "east",
+    "z": -10.5,
+    "text": "Family seating, wall panels and flexible storage.",
+    "photo": "https://res.cloudinary.com/qpo2wszi/image/upload/v1798035450/gs-showroom-reference-36777892.jpg",
+    "source": "https://www.pexels.com/photo/36777892/"
+  }
+];
+  var ROOM_NAMES = SERVICES.map(function(r){return {id:r.id,name:r.person};});
 
   // ---- Procedural textures (canvas) ----
   function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -56,7 +138,7 @@
       g.fillStyle = bg; g.fillRect(0, 0, w, h);
       g.strokeStyle = 'rgba(241,236,226,0.35)'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
       g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '600 46px Oswald, Impact, sans-serif'; g.fillText(title, w / 2, sub ? h * 0.42 : h / 2);
+      g.font = '600 46px Oswald, Impact, sans-serif'; g.fillText(title, w / 2, sub ? h * 0.42 : h / 2, w-34);
       if (sub) { g.font = '400 24px Inter, Arial, sans-serif'; g.fillText(sub, w / 2, h * 0.72); }
     });
   }
@@ -307,7 +389,8 @@
         add(brandedRoomPlaque, g, id);
       }
       add(lbl, g, id);
-      if (svc.id === 'living') {
+      var photoMat=new THREE.MeshBasicMaterial({color:0x34302b}); var photoFrame=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.9),photoMat); photoFrame.position.set(0,2.15,.4); add(photoFrame,g,id); var loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous'); loader.load(svc.photo,function(tex){tex.encoding=THREE.sRGBEncoding;photoMat.map=tex;photoMat.color.set(0xffffff);photoMat.needsUpdate=true;},undefined,function(){});
+      if ((svc.id === 'living' || svc.id === 'family')) {
         // Sofa: body, cushions, back cushions, legs; coffee table with a marble top
         box(2.2, 0.32, 0.9, 0, 0.3, 1.5, mats.fabric, g, id);
         [-0.55, 0.55].forEach(function (x) { box(1.0, 0.14, 0.8, x, 0.52, 1.5, mats.fabricLight, g, id); });
@@ -326,7 +409,7 @@
         box(1.1, 0.06, 0.6, 0, 0.42, 3.0, mats.marble, g, id);
         [[-0.45, 2.75], [0.45, 2.75], [-0.45, 3.25], [0.45, 3.25]].forEach(function (p) { cyl(0.03, 0.38, p[0], 0.2, p[1], mats.walnut, g, id); });
         contact(1.2, 0.7, 0, 3.0, g);
-      } else if (svc.id === 'bedroom') {
+      } else if ((svc.id === 'bedroom' || svc.id === 'guest')) {
         // Bed: walnut frame, fabric headboard, mattress, pillows, bedside tables
         box(2.4, 1.1, 0.14, 0, 0.55, 0.12, mats.fabric, g, id);
         box(2.2, 0.3, 2.0, 0, 0.2, 1.2, mats.walnut, g, id);
@@ -463,7 +546,7 @@
         leaf.position.set(wallX,0,r.z-half);
         box(0.10,2.48,1.56,0,1.24,0.78,mats.oak,leaf,'door:'+r.id);
         box(0.035,0.48,0.045,side==='west'?0.08:-0.08,1.25,1.34,mats.metal,leaf,'door:'+r.id);
-        world.add(leaf); doors[r.id]=leaf;
+        world.add(leaf); doors[r.id]=leaf; leaf.userData.swing=side==='west'?-Math.PI/2:Math.PI/2; leaf.userData.opened=false; var barrier={minX:wallX-.12,maxX:wallX+.12,minZ:r.z-half,maxZ:r.z+half}; obstacles.push(barrier); leaf.userData.barrier=barrier;
         var person=ROOM_NAMES.filter(function(n){return n.id===r.id;})[0];
         if(person){
           var plaque=new THREE.Mesh(new THREE.PlaneGeometry(1.72,0.42),
@@ -474,14 +557,10 @@
         }
       });
     }
-    buildRoomPartition('west',[
-      {id:'living',z:3.5},{id:'bedroom',z:-1},{id:'tv',z:-5.5},{id:'dining',z:-10}
-    ]);
-    buildRoomPartition('east',[
-      {id:'kitchen',z:3.5},{id:'wardrobe',z:-1},{id:'office',z:-5.5},{id:'custom',z:-10}
-    ]);
+    buildRoomPartition('west',SERVICES.filter(function(r){return r.wall==='west';}));
+    buildRoomPartition('east',SERVICES.filter(function(r){return r.wall==='east';}));
     // Cross-walls separate each room from its neighbours, creating a genuine eight-room flat.
-    [1.25,-3.25,-7.75].forEach(function(z){
+    [1.75,-1.75,-5.25,-8.75].forEach(function(z){
       var westWall=box(7.85,WALL_H,0.22,-6.075,WALL_H/2,z,mats.plaster);
       var eastWall=box(7.85,WALL_H,0.22,6.075,WALL_H/2,z,mats.plaster);
       obstacleFromBox(westWall); obstacleFromBox(eastWall);
@@ -492,14 +571,7 @@
       { id: 'entrance', label: 'Entrance lobby', x: 0, z: 4.6, look: [0, 0] },
       { id: 'reception', label: 'Reception', x: -0.92, z: 4.25, look: [-1.08, 2.25] },
       { id: 'quote', label: 'Quotation desk', x: 0.92, z: 4.25, look: [1.08, 2.25] },
-      { id: 'living', label: 'Living room · Sandeep Yadav', x: -5.6, z: 3.5, look: [-10, 3.5] },
-      { id: 'bedroom', label: 'Bedroom · Saurabh Yadav', x: -5.6, z: -1, look: [-10, -1] },
-      { id: 'tv', label: 'TV unit room · GIRJA DEVI', x: -5.6, z: -5.5, look: [-10, -5.5] },
-      { id: 'dining', label: 'Dining room · SANTOSH YADAV', x: -5.6, z: -10, look: [-10, -10] },
-      { id: 'kitchen', label: 'Kitchen · SIYARAM YADAV', x: 5.6, z: 3.5, look: [10, 3.5] },
-      { id: 'wardrobe', label: 'Wardrobe · SHANTI DEVI', x: 5.6, z: -1, look: [10, -1] },
-      { id: 'office', label: 'Study · SANJEEV YADAV', x: 5.6, z: -5.5, look: [10, -5.5] },
-      { id: 'custom', label: 'Custom furniture · NEELU YADAV', x: 5.6, z: -10, look: [10, -10] },
+      ...SERVICES.map(function(r){var x=r.wall==='west'?-4.6:4.6;return {id:r.id,label:r.name+' · '+r.person,x:x,z:r.z,look:[r.wall==='west'?-10:10,r.z]};}),
       { id: 'gallery', label: 'Project gallery', x: 3.2, z: -4.0, look: [3, -5.5] }
     ];
     var discGeo = new THREE.CircleGeometry(0.4, 32);

@@ -64,6 +64,19 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 #apartmentConcept a{display:inline-block;color:#e8c7a4;font:500 10px Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:none;text-decoration:underline}
 #apartmentConcept small{display:block;color:#b9b2a8;font:10px/1.35 Inter,system-ui,sans-serif;margin-top:4px}
 @media(max-width:560px){#apartmentConcept{top:auto;bottom:62px;right:10px;width:142px;padding:6px}#apartmentConcept strong{font-size:9px}#apartmentConcept small{font-size:9px}}
+/* Keep mobile controls separate from the joystick and preview. */
+@media(max-width:700px){
+  .touch #hud{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:5px}
+  .touch #hud .btn{margin:0;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.05em;background:#161618e8}
+  .touch #joy{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+  .touch #apartmentConcept{bottom:calc(160px + env(safe-area-inset-bottom,0px));top:auto}
+}
+@media(max-height:480px) and (max-width:950px){
+  .touch #hud{left:auto;right:12px;bottom:12px;width:min(300px,46vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .touch #hud .btn{margin:0;min-height:30px;background:#161618e8}
+  .touch #joy{bottom:16px}
+  .touch #apartmentConcept{display:none}
+}
 </style>
 <link rel="canonical" href="https://saurabhahir957.github.io/gs-enterprises/tour.html">
 </head>
@@ -88,7 +101,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 </aside>
 <div id="menu" role="menu"></div>
 <div id="hover"></div>
-<div id="hint">Click the floor to walk · Drag to look around · WASD / arrows to move · Select a named room door</div>
+<div id="hint">Click clear floor to walk · Drag to look · WASD / arrows · Click doors to open or close</div>
 
 <div id="hud"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
@@ -105,7 +118,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 <div id="loader">
   <div id="lbox">
     <div class="k">GS ENTERPRISES · VIRTUAL SHOWROOM</div>
-    <h1>Explore the <em>furnished flat</em></h1>
+    <h1>Explore the <em>ten-room residence</em></h1>
     <div class="bar"><i id="bar"></i></div>
     <div id="status">Preparing the showroom…</div>
     <div id="qual">
@@ -161,7 +174,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
   window.GS_SERVICE_TEXT = {};
   var SVC = window.GSShowroom ? window.GSShowroom.SERVICES : [];
   SVC.forEach(function (s) {
-    INFO[s.id] = { title: s.name, body: '<p>' + s.text + '</p><p class="note">Illustrative showroom display. Not a completed project.</p>', acts: [['Get a quotation', 'index.html#contact', false], ['See the gallery', 'index.html#projects', false]] };
+    INFO[s.id] = { title: s.name, body: '<p>' + s.text + '</p><p class="note">Illustrative 3D showroom. Reference photographs are stock images, not completed G S ENTERPRISES projects.</p><img style="width:100%;max-height:40vh;object-fit:contain" alt="Room reference photograph" src="' + s.photo + '"><p><a href="' + s.source + '" target="_blank" rel="noopener" style="color:#e4b98a">Photo source: Pexels</a></p>', acts: [['Get a quotation', 'index.html#contact', false], ['See the gallery', 'index.html#projects', false]] };
   });
 
   function openPanel(id) {
@@ -208,6 +221,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
     var S;
     try { S = GSShowroom.build(THREE, { shadows: shadows, shadowSize: shadowSize }); }
     catch (e) { return showFallback(); }
+    renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
     renderer.shadowMap.enabled = shadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     var dpr = window.devicePixelRatio || 1;
@@ -251,34 +265,24 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       while (dy < -Math.PI) dy += 2 * Math.PI;
       tween.to.yaw = tween.from.yaw + dy;
     }
-    function openDoor(id) {
-      var roomId = id.slice(5);
-      var leaf = S.doors && S.doors[roomId];
-      if (leaf && !leaf.userData.opened) {
-        leaf.userData.opened = true;
-        var from = leaf.rotation.y, to = (roomId === 'kitchen' || roomId === 'wardrobe' || roomId === 'office' || roomId === 'custom') ? 1.18 : -1.18, startAt = performance.now();
-        function swing(now) {
-          var p = Math.min(1, (now - startAt) / 520);
-          var e = p * p * (3 - 2 * p);
-          leaf.rotation.y = from + (to - from) * e;
-          if (p < 1) requestAnimationFrame(swing);
-        }
-        requestAnimationFrame(swing);
-      }
-      stopGuided();
-      var marker = S.markers.filter(function (m) { return m.id === roomId; })[0];
-      if (marker) {
-        teleportTo(marker, 1.35);
-        tween.onDone = function () { openPanel(roomId); };
-      } else openPanel(roomId);
+    function openDoor(id, forceOpen) {
+      var roomId=id.slice(5), leaf=S.doors[roomId]; if(!leaf||leaf.userData.moving)return;
+      stopGuided(); var next=forceOpen===true?true:!leaf.userData.opened; if(next===leaf.userData.opened)return;
+      var barrier=leaf.userData.barrier;
+      if(!next && GSTourMath.circleHitsBox(player.x,player.z,RADIUS,barrier))return;
+      leaf.userData.moving=true; var from=leaf.rotation.y,to=next?leaf.userData.swing:0,startAt=performance.now();
+      if(!next&&S.obstacles.indexOf(barrier)<0)S.obstacles.push(barrier);
+      function swing(now){var p=Math.min(1,(now-startAt)/520);leaf.rotation.y=from+(to-from)*p*p*(3-2*p);if(p<1)requestAnimationFrame(swing);else{leaf.userData.moving=false;leaf.userData.opened=next;if(next){var i=S.obstacles.indexOf(barrier);if(i>=0)S.obstacles.splice(i,1);}updateDoorButton();}}
+      requestAnimationFrame(swing);
     }
-
+    var selectedDoor=null; var doorButton=document.createElement('button'); doorButton.className='btn sm'; doorButton.textContent='Select a door'; doorButton.disabled=true; doorButton.onclick=function(){if(selectedDoor)openDoor('door:'+selectedDoor);}; $('#hud').appendChild(doorButton);
+    function updateDoorButton(){var leaf=selectedDoor&&S.doors[selectedDoor];doorButton.disabled=!leaf;doorButton.textContent=leaf?(leaf.userData.opened?'Close door':'Open door'):'Select a door';}
     function stopGuided() { guided = null; $('#bTour').textContent = 'Guided tour'; }
     function startGuided() {
       guided = { i: 0 };
       $('#bTour').textContent = 'Stop tour';
       teleportTo(S.markers[0], 2.5);
-      tween.onDone = function () { guided.next = performance.now() + 1200; };
+      tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
     }
 
     // Menu of rooms
@@ -288,7 +292,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       var b = document.createElement('button');
       b.textContent = m.label;
       b.setAttribute('role', 'menuitem');
-      b.onclick = function () { menu.classList.remove('o'); $('#bMenu').setAttribute('aria-expanded', 'false'); stopGuided(); teleportTo(m); };
+      b.onclick = function () { menu.classList.remove('o'); $('#bMenu').setAttribute('aria-expanded', 'false'); stopGuided(); if(S.doors[m.id]){selectedDoor=m.id;updateDoorButton();openDoor('door:'+m.id,true);} teleportTo(m,0.12); };
       menu.appendChild(b);
     });
     $('#bMenu').onclick = function () {
@@ -357,13 +361,13 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       if (!hit) return null;
       var x = Math.max(S.room.minX + RADIUS, Math.min(S.room.maxX - RADIUS, hit.point.x));
       var z = Math.max(S.room.minZ + RADIUS, Math.min(S.room.maxZ - RADIUS, hit.point.z));
-      if (GSTourMath.circleHitsBox(x, z, RADIUS, S.obstacles)) return null;
+      if (S.obstacles.some(function(b){return GSTourMath.circleHitsBox(x,z,RADIUS,b);})) return null;
       // Do not let a floor-click path cut through room walls or furniture.
       var dx = x - player.x, dz = z - player.z;
       var steps = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / 0.22));
       for (var i = 1; i <= steps; i++) {
         var px = player.x + dx * i / steps, pz = player.z + dz * i / steps;
-        if (GSTourMath.circleHitsBox(px, pz, RADIUS, S.obstacles)) return null;
+        if (S.obstacles.some(function(b){return GSTourMath.circleHitsBox(px,pz,RADIUS,b);})) return null;
       }
       return { x: x, z: z, yaw: GSTourMath.yawToward(player.x, player.z, x, z) };
     }
@@ -406,7 +410,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
         teleportTo(S.markers[+hit.id.slice(3)]);
         return;
       }
-      if (hit && hit.id.indexOf('door:') === 0) { openDoor(hit.id); return; }
+      if (hit && hit.id.indexOf('door:') === 0) { selectedDoor=hit.id.slice(5); updateDoorButton(); openDoor(hit.id); return; }
       if (hit) { openPanel(hit.id); return; }
       var destination = groundPoint(e.clientX, e.clientY);
       if (destination) { stopGuided(); teleportTo(destination, 0.9); return; }
@@ -427,6 +431,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
       hoverEl.textContent = label;
     }
     function hintFor(id) {
+      if(id.indexOf('door:')===0){var leaf=S.doors[id.slice(5)];return leaf&&leaf.userData.opened?'Click to close door':'Click to open door';}
       if (id.indexOf('tp:') === 0) return 'Teleport: ' + S.markers[+id.slice(3)].label;
       return INFO[id] ? 'Click: ' + INFO[id].title : '';
     }
@@ -481,7 +486,7 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
           guided.next = null;
           guided.i = (guided.i + 1) % S.markers.length;
           teleportTo(S.markers[guided.i], 2.5);
-          tween.onDone = function () { guided.next = performance.now() + 1200; };
+          tween.onDone = function () { if(guided) guided.next = performance.now() + 1200; };
         }
       } else {
         // Walk: keys plus joystick, in the direction the camera faces
