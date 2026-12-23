@@ -1,0 +1,62 @@
+name: Heritage design and touch cards
+on:
+  push:
+    branches: [feature/gs-heritage-motion]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 >/tmp/gs-http.log 2>&1 &
+      - name: Verify touch cards and redesigned pages
+        run: |
+          mkdir -p browser-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            for(const [width,height] of [[1440,900],[390,844]]){
+              const mobile=width<500;
+              const p=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile});
+              await p.goto('http://127.0.0.1:8000/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+              const deck=p.locator('#gs-glass-deck');
+              await deck.scrollIntoViewIfNeeded();
+              assert.equal(await deck.locator('button').count(),5);
+              const b=await deck.boundingBox();
+              const x=b.x+b.width*.63,y=b.y+b.height*.20;
+              if(mobile)await p.touchscreen.tap(x,y);else{await p.mouse.move(x,y);await p.waitForFunction(()=>document.querySelectorAll('.gs-glass-shard')[2].classList.contains('is-touched'));await p.mouse.click(x,y);}
+              await p.waitForFunction(()=>document.querySelector('#gs-touch-title').textContent==='Modular kitchens');
+              assert.equal(await p.locator('#gs-touch-link').getAttribute('href'),'services/modular-kitchens.html');
+              if(mobile){await p.locator('#bg').click();assert.equal(await p.locator('#bg').getAttribute('aria-expanded'),'true');await p.locator('#bg').click();}
+              assert.ok(await p.locator('#gs-3d-main').isVisible());
+              assert.equal(await p.locator('.gs-section-index').count(),13);
+              assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
+              await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+              await p.screenshot({path:'browser-results/home-'+width+'.png'});
+              await p.goto('http://127.0.0.1:8000/services/living-rooms.html');
+              assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(25, 23, 19)');
+              await p.goto('http://127.0.0.1:8000/auth/login.html');
+              assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(25, 23, 19)');
+              assert.ok(await p.locator('#password').isVisible());
+              console.log('Heritage cards and page styles PASS '+width);
+              await p.close();
+            }
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heritage-browser-results
+          path: browser-results/
+          if-no-files-found: ignore
