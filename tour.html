@@ -64,6 +64,19 @@ button,a{font-family:Oswald,Impact,sans-serif;letter-spacing:.12em;text-transfor
 #apartmentConcept a{display:inline-block;color:#e8c7a4;font:500 10px Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:none;text-decoration:underline}
 #apartmentConcept small{display:block;color:#b9b2a8;font:10px/1.35 Inter,system-ui,sans-serif;margin-top:4px}
 @media(max-width:560px){#apartmentConcept{top:auto;bottom:62px;right:10px;width:142px;padding:6px}#apartmentConcept strong{font-size:9px}#apartmentConcept small{font-size:9px}}
+/* Keep mobile controls separate from the joystick and preview. */
+@media(max-width:700px){
+  .touch #hud{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:5px}
+  .touch #hud .btn{margin:0;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.05em;background:#161618e8}
+  .touch #joy{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+  .touch #apartmentConcept{bottom:calc(160px + env(safe-area-inset-bottom,0px));top:auto}
+}
+@media(max-height:480px) and (max-width:950px){
+  .touch #hud{left:auto;right:12px;bottom:12px;width:min(300px,46vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .touch #hud .btn{margin:0;min-height:30px;background:#161618e8}
+  .touch #joy{bottom:16px}
+  .touch #apartmentConcept{display:none}
+}
 </style>
 <link rel="canonical" href="https://saurabhahir957.github.io/gs-enterprises/tour.html">
 </head>
